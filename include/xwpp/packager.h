@@ -32,6 +32,7 @@ class packager_t
 {
 public:
   explicit packager_t(std::filesystem::path filename, bool use_zip64 = false);
+  ~packager_t();
 
   // Write the xml files that make up the XLSX OPC package.
   void create_package(workbook_t& workbook);

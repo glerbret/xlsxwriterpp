@@ -91,12 +91,16 @@ packager_t::packager_t(std::filesystem::path filename, bool use_zip64)
     , filename_{std::move(filename)}
     , use_zip64_{use_zip64}
 {
+  zipfile_ = zipOpen(filename_.string().c_str(), 0);
+}
+
+packager_t::~packager_t()
+{
+  zipClose(zipfile_, nullptr);
 }
 
 void packager_t::create_package(workbook_t& workbook)
 {
-  zipfile_ = zipOpen(filename_.string().c_str(), 0);
-
   write_content_types_file(workbook);
   write_root_rels_file(workbook);
   write_workbook_rels_file(workbook);
@@ -127,11 +131,6 @@ void packager_t::create_package(workbook_t& workbook)
   write_rich_value_structure_file(workbook);
   write_rich_value_rels_file(workbook);
   write_app_file(workbook);
-
-  if(zipClose(zipfile_, nullptr) != ZIP_OK)
-  {
-    throw xwpp_exception_t(std::format("packager_t::create_package(): error closing ZIP file"));
-  }
 }
 
 void packager_t::write_content_types_file(const workbook_t& workbook)
