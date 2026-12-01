@@ -3224,7 +3224,7 @@ std::string chart_t::write_legend_pos(const std::string& position)
   return xml_empty_tag("c:legendPos", attributes_t{"val", position});
 }
 
-std::string chart_t::write_legend_entry(size_t index)
+std::string chart_t::write_legend_entry(size_t index) const
 {
   std::string xml_data = xml_start_tag("c:legendEntry");
   xml_data += write(delete_series_[index]);
@@ -3234,7 +3234,7 @@ std::string chart_t::write_legend_entry(size_t index)
   return xml_data;
 }
 
-std::string chart_t::write_legend()
+std::string chart_t::write_legend() const
 {
   bool has_overlay{false};
 

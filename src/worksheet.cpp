@@ -8,11 +8,14 @@
 
 #include "xwpp/worksheet.h"
 
+#include "xwpp/comment.h"
 #include "xwpp/drawing.h"
 #include "xwpp/exception.h"
+#include "xwpp/relationships.h"
 #include "xwpp/shared_strings.h"
 #include "xwpp/styles.h"
 #include "xwpp/utility.h"
+#include "xwpp/vml.h"
 #include "xwpp/xmlwriter.h"
 
 #include <algorithm>
@@ -1642,9 +1645,7 @@ void worksheet_t::write_rich_string(row_num_t row_num, col_num_t col_num,
   // If there are less than 2 fragments it isn't a rich string.
   assert(rich_strings.size() >= 2);
 
-  style_t style;
   std::string rich_string;
-
   // Iterate through the rich string fragments and write each one out.
   for(size_t i{0}; const auto& rich_string_tuple: rich_strings)
   {
@@ -1652,18 +1653,18 @@ void worksheet_t::write_rich_string(row_num_t row_num, col_num_t col_num,
     if(rich_string_tuple.format)
     {
       // Write the user defined font format.
-      rich_string += style.write_rich_font(rich_string_tuple.format);
+      rich_string += rich_string_tuple.format->write_rich_font();
     }
     else
     {
       // Write a default font format. Except for the first fragment.
       if(i > 0)
       {
-        rich_string += style.write_rich_font(default_format_);
+        rich_string += default_format_->write_rich_font();
       }
     }
 
-    rich_string += style.write_string_fragment(rich_string_tuple.str);
+    rich_string += style_t::write_string_fragment(rich_string_tuple.str);
     rich_string += xml_end_tag("r");
     i++;
   }
@@ -3434,6 +3435,90 @@ std::string worksheet_t::assemble_xml_file()
   xml_data += xml_end_tag("worksheet");
 
   return xml_data;
+}
+
+std::string worksheet_t::write_vml_file() const
+{
+  if(has_vml_)
+  {
+    vml_t vml{vml_data_id_str_, comment_objs_, button_objs_, vml_shape_id_, comment_display_default_};
+    return vml.assemble_xml_file();
+  }
+
+  return {};
+}
+
+std::string worksheet_t::write_header_vml_file() const
+{
+  vml_t vml{vml_header_id_str_, get_header_image_objs(), vml_header_id_ * 1024};
+  return vml.assemble_xml_file();
+}
+
+std::string worksheet_t::write_comment_file() const
+{
+  if(has_comments_)
+  {
+    comment_t comment{comment_objs_, comment_author_};
+    return comment.assemble_xml_file();
+  }
+
+  return {};
+}
+
+std::string worksheet_t::write_worksheet_rels_file() const
+{
+  if(!external_hyperlinks_.empty() || !get_external_drawing_links().empty() || !external_table_links_.empty() ||
+     external_vml_header_link_.has_value() || external_vml_comment_link_.has_value() ||
+     external_background_link_.has_value() || external_comment_link_.has_value())
+  {
+    relationships_t relationships;
+    for(const auto& [type, target, target_mode]: external_hyperlinks_)
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    for(const auto& [type, target, target_mode]: get_external_drawing_links())
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_vml_comment_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_vml_comment_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_vml_header_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_vml_header_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_background_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_background_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    for(const auto& [type, target, target_mode]: external_table_links_)
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_comment_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_comment_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    return relationships.assemble_xml_file();
+  }
+
+  return {};
 }
 
 bool worksheet_t::has_background_image() const
@@ -5254,7 +5339,7 @@ std::string worksheet_t::write_table_parts()
   return xml_data;
 }
 
-std::string worksheet_t::write_ext_list()
+std::string worksheet_t::write_ext_list() const
 {
   if(data_bar_2010_index_ == 0)
   {
@@ -6071,7 +6156,7 @@ std::string worksheet_t::write_data_bar_ext(cond_format_obj_t& cond_format)
   return xml_data;
 }
 
-std::string worksheet_t::write_cf_rule_time_period(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_cf_rule_time_period(const cond_format_obj_t& cond_format)
 {
   attributes_t attributes{"type", cond_format.type_string};
   const std::vector<std::string> time_periods{
@@ -6260,7 +6345,7 @@ std::string worksheet_t::write_cf_rule_top(const cond_format_obj_t& cond_format)
   return xml_empty_tag("cfRule", attributes);
 }
 
-std::string worksheet_t::write_cf_rule_icons(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_cf_rule_icons(const cond_format_obj_t& cond_format)
 {
   const attributes_t attributes{std::make_pair("type"s, cond_format.type_string),
                                 std::make_pair("priority"s, cond_format.dxf_priority)};
@@ -6333,12 +6418,12 @@ std::string worksheet_t::write_icon_set(const cond_format_obj_t& cond_format)
   return xml_data;
 }
 
-std::string worksheet_t::write_ext_list_data_bars()
+std::string worksheet_t::write_ext_list_data_bars() const
 {
   std::string xml_data = write_ext("{78C0D931-6437-407d-A8EE-F0AAD7539E65}");
   xml_data += xml_start_tag("x14:conditionalFormattings");
 
-  for(auto& [sqref, cond_formats]: conditional_formats_)
+  for(const auto& [sqref, cond_formats]: conditional_formats_)
   {
     xml_data += write_conditional_formatting_2010(cond_formats);
   }
@@ -6348,10 +6433,10 @@ std::string worksheet_t::write_ext_list_data_bars()
   return xml_data;
 }
 
-std::string worksheet_t::write_conditional_formatting_2010(std::vector<xwpp::cond_format_obj_t>& cond_formats)
+std::string worksheet_t::write_conditional_formatting_2010(const std::vector<xwpp::cond_format_obj_t>& cond_formats)
 {
   std::string xml_data;
-  for(auto& cond_format: cond_formats)
+  for(const auto& cond_format: cond_formats)
   {
     if(cond_format.data_bar_2010)
     {
@@ -6368,7 +6453,7 @@ std::string worksheet_t::write_conditional_formatting_2010(std::vector<xwpp::con
   return xml_data;
 }
 
-std::string worksheet_t::write_x14_cf_rule(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_x14_cf_rule(const cond_format_obj_t& cond_format)
 {
   std::string xml_data = xml_start_tag(
     "x14:cfRule", attributes_t{std::make_pair("type"s, "dataBar"), std::make_pair("id"s, cond_format.guid)});
@@ -6382,7 +6467,7 @@ std::string worksheet_t::write_xm_sqref(const cond_format_obj_t& cond_format)
   return xml_data_element("xm:sqref", cond_format.sqref);
 }
 
-std::string worksheet_t::write_x14_data_bar(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_x14_data_bar(const cond_format_obj_t& cond_format)
 {
   attributes_t attributes{std::make_pair("minLength"s, "0"), std::make_pair("maxLength"s, "100")};
 
@@ -6427,20 +6512,12 @@ std::string worksheet_t::write_x14_data_bar(cond_format_obj_t& cond_format)
   }
 
   std::string xml_data = xml_start_tag("x14:dataBar", attributes);
-
-  if(cond_format.auto_min)
-  {
-    cond_format.min_rule_type = conditional_format_rule_types_t::AUTO_MIN;
-  }
-
-  xml_data += write_x14_cfvo(cond_format.min_rule_type, cond_format.min_value, cond_format.min_value_string);
-
-  if(cond_format.auto_max)
-  {
-    cond_format.max_rule_type = conditional_format_rule_types_t::AUTO_MAX;
-  }
-
-  xml_data += write_x14_cfvo(cond_format.max_rule_type, cond_format.max_value, cond_format.max_value_string);
+  xml_data +=
+    write_x14_cfvo(cond_format.auto_min ? conditional_format_rule_types_t::AUTO_MIN : cond_format.min_rule_type,
+                   cond_format.min_value, cond_format.min_value_string);
+  xml_data +=
+    write_x14_cfvo(cond_format.auto_max ? conditional_format_rule_types_t::AUTO_MAX : cond_format.max_rule_type,
+                   cond_format.max_value, cond_format.max_value_string);
 
   if(!cond_format.bar_no_border)
   {

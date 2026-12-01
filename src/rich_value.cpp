@@ -28,51 +28,54 @@ namespace
 
 }
 
-std::string rich_value_t::assemble_xml_file(const workbook_t& workbook)
+rich_value_t::rich_value_t(uint32_t num_embedded_images, const std::vector<object_properties_t>& object_props_list)
+  : num_embedded_images_{num_embedded_images}
+  , object_props_list_{object_props_list}
+{
+}
+
+std::string rich_value_t::assemble_xml_file() const
 {
   std::string xml_data = xml_declaration();
-  xml_data += write_rv_data(workbook);
-  xml_data += write_images(workbook);
+  xml_data += write_rv_data();
+  xml_data += write_images();
   xml_data += xml_end_tag("rvData");
 
   return xml_data;
 }
 
-std::string rich_value_t::write_rv_data(const workbook_t& workbook)
+std::string rich_value_t::write_rv_data() const
 {
   return xml_start_tag(
     "rvData", attributes_t{std::make_pair("xmlns"s, "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"),
-                           std::make_pair("count"s, workbook.num_embedded_images_)});
+                           std::make_pair("count"s, num_embedded_images_)});
 }
 
-std::string rich_value_t::write_images(const workbook_t& workbook)
+std::string rich_value_t::write_images() const
 {
   uint32_t index{0};
   uint8_t type{5};
 
   std::string xml_data;
-  for(const auto& worksheet: workbook.worksheets_)
+  for(const auto& object_props: object_props_list_)
   {
-    for(const auto& object_props: worksheet.get_embedded_image_properties())
+    if(!object_props.is_duplicate)
     {
-      if(!object_props.is_duplicate)
+      if(object_props.decorative)
       {
-        if(object_props.decorative)
-        {
-          type = 6;
-        }
-
-        xml_data += write_rv();
-        xml_data += write_v(std::to_string(index));
-        xml_data += write_v(std::to_string(type));
-        if(!object_props.description.empty())
-        {
-          xml_data += write_v(object_props.description);
-        }
-        xml_data += xml_end_tag("rv");
-
-        index++;
+        type = 6;
       }
+
+      xml_data += write_rv();
+      xml_data += write_v(std::to_string(index));
+      xml_data += write_v(std::to_string(type));
+      if(!object_props.description.empty())
+      {
+        xml_data += write_v(object_props.description);
+      }
+      xml_data += xml_end_tag("rv");
+
+      index++;
     }
   }
 

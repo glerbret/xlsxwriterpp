@@ -4057,8 +4057,8 @@ private:
   [[nodiscard]] static std::string write_number_format(const chart_axis_t& axis);
   [[nodiscard]] static std::string write_cross_between(const chart_t& chart, chart_axis_tick_position_t position);
   [[nodiscard]] static std::string write_legend_pos(const std::string& position);
-  [[nodiscard]] std::string write_legend_entry(size_t index);
-  [[nodiscard]] std::string write_legend();
+  [[nodiscard]] std::string write_legend_entry(size_t index) const;
+  [[nodiscard]] std::string write_legend() const;
   [[nodiscard]] std::string write_plot_vis_only() const;
   [[nodiscard]] static std::string write_drop_lines(const chart_t& chart);
   [[nodiscard]] static std::string write_d_lbls(const chart_series_t& series);
