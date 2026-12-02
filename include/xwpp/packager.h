@@ -39,11 +39,14 @@ public:
   packager_t(packager_t&&)                 = delete;
   packager_t& operator=(packager_t&&)      = delete;
 
+  void add_buffer_to_zip(std::string_view buffer, const std::string& filename);
+
+
   // Write the xml files that make up the XLSX OPC package.
   void create_package(workbook_t& workbook);
 
 private:
-  void write_content_types_file(const workbook_t& workbook);
+//  void write_content_types_file(const workbook_t& workbook);
   void write_root_rels_file(const workbook_t& workbook);
   void write_workbook_rels_file(const workbook_t& workbook);
   void write_worksheet_files(workbook_t& workbook);
@@ -75,11 +78,10 @@ private:
   void add_vba_project_signature(const workbook_t& workbook);
   void write_vba_project_rels_file(const workbook_t& workbook);
 
-  void add_buffer_to_zip(std::string_view buffer, const std::string& filename);
   void add_buffer_to_zip(const std::vector<unsigned char>& buffer, const std::string& filename);
 
-  [[nodiscard]] static size_t get_drawing_count(const workbook_t& workbook);
-  [[nodiscard]] static size_t get_table_count(const workbook_t& workbook);
+//  [[nodiscard]] static size_t get_drawing_count(const workbook_t& workbook);
+//  [[nodiscard]] static size_t get_table_count(const workbook_t& workbook);
 
   zipFile zipfile_{nullptr};
   zip_fileinfo zip_fileinfo_;

@@ -99,9 +99,31 @@ packager_t::~packager_t()
   zipClose(zipfile_, nullptr);
 }
 
+void packager_t::add_buffer_to_zip(std::string_view buffer, const std::string& filename)
+{
+  if(zipOpenNewFileInZip4_64(zipfile_, filename.c_str(), &zip_fileinfo_, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED,
+                             Z_DEFAULT_COMPRESSION, 0, -MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY, nullptr, 0, 0, 0,
+                             static_cast<int>(use_zip64_)) != ZIP_OK)
+  {
+    throw xwpp_exception_t(std::format("packager_t::add_buffer_to_zip(): error adding '{}' to zipfile", filename));
+  }
+
+  if(zipWriteInFileInZip(zipfile_, buffer.data(), static_cast<unsigned int>(buffer.size())) < 0)
+  {
+    throw xwpp_exception_t(
+      std::format("packager_t::add_buffer_to_zip(): error in writing member '{}' to zipfile", filename));
+  }
+
+  if(zipCloseFileInZip(zipfile_) != ZIP_OK)
+  {
+    throw xwpp_exception_t(
+      std::format("packager_t::add_buffer_to_zip(): error in closing member '{}' to zipfile", filename));
+  }
+}
+
 void packager_t::create_package(workbook_t& workbook)
 {
-  write_content_types_file(workbook);
+ // write_content_types_file(workbook);
   write_root_rels_file(workbook);
   write_workbook_rels_file(workbook);
   write_worksheet_files(workbook);
@@ -132,7 +154,7 @@ void packager_t::create_package(workbook_t& workbook)
   write_rich_value_rels_file(workbook);
   write_app_file(workbook);
 }
-
+/*
 void packager_t::write_content_types_file(const workbook_t& workbook)
 {
   content_types_t content_types;
@@ -238,7 +260,7 @@ void packager_t::write_content_types_file(const workbook_t& workbook)
   const std::string xml_data = content_types.assemble_xml_file();
   add_buffer_to_zip(xml_data, "[Content_Types].xml");
 }
-
+*/
 void packager_t::write_root_rels_file(const workbook_t& workbook)
 {
   relationships_t relationships;
@@ -813,28 +835,6 @@ void packager_t::write_vba_project_rels_file(const workbook_t& workbook)
   add_buffer_to_zip(xml_data, "xl/_rels/vbaProject.bin.rels");
 }
 
-void packager_t::add_buffer_to_zip(std::string_view buffer, const std::string& filename)
-{
-  if(zipOpenNewFileInZip4_64(zipfile_, filename.c_str(), &zip_fileinfo_, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED,
-                             Z_DEFAULT_COMPRESSION, 0, -MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY, nullptr, 0, 0, 0,
-                             static_cast<int>(use_zip64_)) != ZIP_OK)
-  {
-    throw xwpp_exception_t(std::format("packager_t::add_buffer_to_zip(): error adding '{}' to zipfile", filename));
-  }
-
-  if(zipWriteInFileInZip(zipfile_, buffer.data(), static_cast<unsigned int>(buffer.size())) < 0)
-  {
-    throw xwpp_exception_t(
-      std::format("packager_t::add_buffer_to_zip(): error in writing member '{}' to zipfile", filename));
-  }
-
-  if(zipCloseFileInZip(zipfile_) != ZIP_OK)
-  {
-    throw xwpp_exception_t(
-      std::format("packager_t::add_buffer_to_zip(): error in closing member '{}' to zipfile", filename));
-  }
-}
-
 void packager_t::add_buffer_to_zip(const std::vector<unsigned char>& buffer, const std::string& filename)
 {
   if(zipOpenNewFileInZip4_64(zipfile_, filename.c_str(), &zip_fileinfo_, nullptr, 0, nullptr, 0, nullptr, Z_DEFLATED,
@@ -857,7 +857,7 @@ void packager_t::add_buffer_to_zip(const std::vector<unsigned char>& buffer, con
       std::format("packager_t::add_buffer_to_zip(): error in closing member '{}' to zipfile", filename));
   }
 }
-
+/*
 size_t packager_t::get_drawing_count(const workbook_t& workbook)
 {
   return static_cast<size_t>(
@@ -869,5 +869,5 @@ size_t packager_t::get_table_count(const workbook_t& workbook)
   return std::accumulate(std::begin(workbook.sheets_), std::end(workbook.sheets_), size_t{0},
                          [](size_t count, const sheet_t* sheet) { return count + sheet->get_table_count(); });
 }
-
+*/
 }

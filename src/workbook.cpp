@@ -8,6 +8,7 @@
 
 #include "xwpp/workbook.h"
 
+#include "xwpp/content_types.h"
 #include "xwpp/exception.h"
 #include "xwpp/packager.h"
 #include "xwpp/utility.h"
@@ -20,6 +21,7 @@
 #include <format>
 #include <fstream>
 #include <functional>
+#include <numeric>
 #include <ranges>
 #include <string>
 #include <utility>
@@ -134,6 +136,9 @@ void workbook_t::save(const std::filesystem::path& filename)
 
   // Create a packager object to assemble sub-elements into a zip file.
   packager_t pkg(filename);
+
+  // TODO
+  pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
 
   // Create the package.
   pkg.create_package(*this);
@@ -1494,5 +1499,127 @@ std::string workbook_t::write_defined_names() const
 
   return xml_data;
 }
+
+size_t workbook_t::get_drawing_count() const
+{
+  return static_cast<size_t>(
+    std::ranges::count_if(sheets_, [](const sheet_t* sheet) { return sheet->drawing_.has_value(); }));
+}
+
+size_t workbook_t::get_table_count() const
+{
+  return std::accumulate(std::begin(sheets_), std::end(sheets_), size_t{0},
+                         [](size_t count, const sheet_t* sheet) { return count + sheet->get_table_count(); });
+}
+
+std::string workbook_t::write_content_types_file() const
+{
+  content_types_t content_types;
+  uint32_t worksheet_index{1};
+  uint32_t chartsheet_index{1};
+  const size_t drawing_count = get_drawing_count();
+  const size_t table_count   = get_table_count();
+
+  if(has_png_)
+  {
+    content_types.add_default("png", "image/png");
+  }
+
+  if(has_jpeg_)
+  {
+    content_types.add_default("jpeg", "image/jpeg");
+  }
+
+  if(has_bmp_)
+  {
+    content_types.add_default("bmp", "image/bmp");
+  }
+
+  if(has_gif_)
+  {
+    content_types.add_default("gif", "image/gif");
+  }
+
+  if(!vba_project_.empty())
+  {
+    content_types.add_default("bin", "application/vnd.ms-office.vbaProject");
+    content_types.add_override("/xl/workbook.xml", content_types_t::APP_MSEXCEL + "sheet.macroEnabled.main+xml");
+  }
+  else
+  {
+    content_types.add_override("/xl/workbook.xml", content_types_t::APP_DOCUMENT + "spreadsheetml.sheet.main+xml");
+  }
+
+  if(!vba_project_signature_.empty())
+  {
+    content_types.add_override("/xl/vbaProjectSignature.bin", "application/vnd.ms-office.vbaProjectSignature");
+  }
+
+  for(const auto* sheet: sheets_)
+  {
+    if(sheet->is_chartsheet())
+    {
+      content_types.add_chartsheet_name(std::format("/xl/chartsheets/sheet{}.xml", chartsheet_index));
+      chartsheet_index++;
+    }
+    else
+    {
+      content_types.add_worksheet_name(std::format("/xl/worksheets/sheet{}.xml", worksheet_index));
+      worksheet_index++;
+    }
+  }
+
+  for(size_t index{1}; index <= ordered_charts_.size(); index++)
+  {
+    content_types.add_chart_name(std::format("/xl/charts/chart{}.xml", index));
+  }
+
+  for(size_t index{1}; index <= drawing_count; index++)
+  {
+    content_types.add_drawing_name(std::format("/xl/drawings/drawing{}.xml", index));
+  }
+
+  for(size_t index{1}; index <= table_count; index++)
+  {
+    content_types.add_table_name(std::format("/xl/tables/table{}.xml", index));
+  }
+
+  if(has_vml_)
+  {
+    content_types.add_vml_name();
+  }
+
+  for(size_t index{1}; index <= comment_count_; index++)
+  {
+    content_types.add_comment_name(std::format("/xl/comments{}.xml", index));
+  }
+
+  if(sst_.has_string())
+  {
+    content_types.add_shared_strings();
+  }
+
+  if(!custom_properties_.empty())
+  {
+    content_types.add_custom_properties();
+  }
+
+  if(has_metadata_)
+  {
+    content_types.add_metadata();
+  }
+
+  if(has_embedded_images_)
+  {
+    content_types.add_rich_value();
+  }
+
+  return content_types.assemble_xml_file();
+}
+
+
+
+
+
 
 }

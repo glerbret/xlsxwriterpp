@@ -755,6 +755,10 @@ private:
   [[nodiscard]] std::string write_sheets() const;
   [[nodiscard]] static std::string write_defined_name(const defined_name_t& defined_name);
   [[nodiscard]] std::string write_defined_names() const;
+// TODO
+  [[nodiscard]] size_t get_drawing_count() const;
+  [[nodiscard]] size_t get_table_count() const;
+  [[nodiscard]] std::string write_content_types_file() const;
 
   static const size_t XWPP_SHEETNAME_MAX{31};
 
