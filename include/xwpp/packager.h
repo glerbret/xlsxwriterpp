@@ -41,7 +41,6 @@ public:
 
   void add_buffer_to_zip(std::string_view buffer, const std::string& filename);
 
-
   // Write the xml files that make up the XLSX OPC package.
   void create_package(workbook_t& workbook);
 
@@ -79,9 +78,6 @@ private:
   void write_vba_project_rels_file(const workbook_t& workbook);
 
   void add_buffer_to_zip(const std::vector<unsigned char>& buffer, const std::string& filename);
-
-//  [[nodiscard]] static size_t get_drawing_count(const workbook_t& workbook);
-//  [[nodiscard]] static size_t get_table_count(const workbook_t& workbook);
 
   zipFile zipfile_{nullptr};
   zip_fileinfo zip_fileinfo_;
