@@ -34,6 +34,11 @@ public:
   explicit packager_t(std::filesystem::path filename, bool use_zip64 = false);
   ~packager_t();
 
+  packager_t(const packager_t&)            = delete;
+  packager_t& operator=(const packager_t&) = delete;
+  packager_t(packager_t&&)                 = delete;
+  packager_t& operator=(packager_t&&)      = delete;
+
   // Write the xml files that make up the XLSX OPC package.
   void create_package(workbook_t& workbook);
 
