@@ -123,7 +123,6 @@ void packager_t::add_buffer_to_zip(std::string_view buffer, const std::string& f
 
 void packager_t::create_package(workbook_t& workbook)
 {
- // write_content_types_file(workbook);
   write_root_rels_file(workbook);
   write_workbook_rels_file(workbook);
   write_worksheet_files(workbook);
@@ -857,17 +856,5 @@ void packager_t::add_buffer_to_zip(const std::vector<unsigned char>& buffer, con
       std::format("packager_t::add_buffer_to_zip(): error in closing member '{}' to zipfile", filename));
   }
 }
-/*
-size_t packager_t::get_drawing_count(const workbook_t& workbook)
-{
-  return static_cast<size_t>(
-    std::ranges::count_if(workbook.sheets_, [](const sheet_t* sheet) { return sheet->drawing_.has_value(); }));
-}
 
-size_t packager_t::get_table_count(const workbook_t& workbook)
-{
-  return std::accumulate(std::begin(workbook.sheets_), std::end(workbook.sheets_), size_t{0},
-                         [](size_t count, const sheet_t* sheet) { return count + sheet->get_table_count(); });
-}
-*/
 }
