@@ -45,28 +45,18 @@ public:
   void create_package(workbook_t& workbook);
 
 private:
-  void write_styles_file(const workbook_t& workbook);
-  void write_shared_strings_file(const workbook_t& workbook);
-  void write_theme_file();
   void write_app_file(const workbook_t& workbook);
   void write_core_file(const workbook_t& workbook);
-  void write_custom_file(const workbook_t& workbook);
   void write_worksheet_rels_file(const workbook_t& workbook);
   void write_chartsheet_rels_file(const workbook_t& workbook);
-  void write_vml_files(const workbook_t& workbook);
-  void write_comment_files(const workbook_t& workbook);
-  void write_drawing_files(const workbook_t& workbook);
   void write_drawing_rels_file(const workbook_t& workbook);
   void write_image_files(const workbook_t& workbook);
-  void write_vml_drawing_rels_file(const worksheet_t& worksheet, uint32_t index);
   void write_rich_value_rels_file(const workbook_t& workbook);
   void write_metadata_file(const workbook_t& workbook);
   void write_rich_value_file(const workbook_t& workbook);
   void write_rich_value_rel_file(const workbook_t& workbook);
   void write_rich_value_structure_file(const workbook_t& workbook);
   void write_rich_value_types_file(const workbook_t& workbook);
-  void write_chart_files(const workbook_t& workbook);
-  void write_table_files(const workbook_t& workbook);
   void add_vba_project(const workbook_t& workbook);
   void add_vba_project_signature(const workbook_t& workbook);
   void write_vba_project_rels_file(const workbook_t& workbook);

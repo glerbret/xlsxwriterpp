@@ -45,9 +45,7 @@
 
 #include "xwpp/app.h"
 #include "xwpp/comment.h"
-#include "xwpp/content_types.h"
 #include "xwpp/core.h"
-#include "xwpp/custom.h"
 #include "xwpp/exception.h"
 #include "xwpp/metadata.h"
 #include "xwpp/relationships.h"
@@ -55,11 +53,6 @@
 #include "xwpp/rich_value_rel.h"
 #include "xwpp/rich_value_structure.h"
 #include "xwpp/rich_value_types.h"
-#include "xwpp/shared_strings.h"
-#include "xwpp/styles.h"
-#include "xwpp/table.h"
-#include "xwpp/theme.h"
-#include "xwpp/vml.h"
 #include "xwpp/xmlwriter.h"
 
 #include <algorithm>
@@ -123,15 +116,6 @@ void packager_t::add_buffer_to_zip(std::string_view buffer, const std::string& f
 
 void packager_t::create_package(workbook_t& workbook)
 {
-  write_chart_files(workbook);
-  write_drawing_files(workbook);
-  write_vml_files(workbook);
-  write_comment_files(workbook);
-  write_table_files(workbook);
-  write_shared_strings_file(workbook);
-  write_custom_file(workbook);
-  write_theme_file();
-  write_styles_file(workbook);
   write_worksheet_rels_file(workbook);
   write_chartsheet_rels_file(workbook);
   write_drawing_rels_file(workbook);
@@ -147,36 +131,6 @@ void packager_t::create_package(workbook_t& workbook)
   write_rich_value_structure_file(workbook);
   write_rich_value_rels_file(workbook);
   write_app_file(workbook);
-}
-
-void packager_t::write_styles_file(const workbook_t& workbook)
-{
-  style_t styles{workbook.font_count_,       workbook.fill_count_,   workbook.border_count_,
-                 workbook.num_format_count_, workbook.has_comments_, workbook.used_xf_formats_,
-                 workbook.used_dxf_formats_};
-
-  const std::string xml_data = styles.assemble_xml_file();
-  add_buffer_to_zip(xml_data, "xl/styles.xml");
-}
-
-void packager_t::write_shared_strings_file(const workbook_t& workbook)
-{
-  const shared_strings_t& shared_strings = workbook.sst_;
-
-  // Skip the sharedStrings file if there are no shared strings.
-  if(!shared_strings.has_string())
-  {
-    return;
-  }
-
-  const std::string xml_data = shared_strings.assemble_xml_file();
-  add_buffer_to_zip(xml_data, "xl/sharedStrings.xml");
-}
-
-void packager_t::write_theme_file()
-{
-  const std::string& xml_data = theme_t::assemble_xml_file();
-  add_buffer_to_zip(xml_data, "xl/theme/theme1.xml");
 }
 
 void packager_t::write_app_file(const workbook_t& workbook)
@@ -240,19 +194,6 @@ void packager_t::write_core_file(const workbook_t& workbook)
 
   const std::string xml_data = core.assemble_xml_file();
   add_buffer_to_zip(xml_data, "docProps/core.xml");
-}
-
-void packager_t::write_custom_file(const workbook_t& workbook)
-{
-  if(workbook.custom_properties_.empty())
-  {
-    return;
-  }
-
-  const custom_t custom(workbook.custom_properties_);
-
-  const std::string xml_data = custom.assemble_xml_file();
-  add_buffer_to_zip(xml_data, "docProps/custom.xml");
 }
 
 void packager_t::write_worksheet_rels_file(const workbook_t& workbook)
@@ -342,64 +283,6 @@ void packager_t::write_chartsheet_rels_file(const workbook_t& workbook)
   }
 }
 
-void packager_t::write_vml_files(const workbook_t& workbook)
-{
-  for(uint32_t index{1}; const auto& worksheet: workbook.worksheets_)
-  {
-    if(!worksheet.has_vml_ && !worksheet.has_header_vml())
-    {
-      continue;
-    }
-
-    if(worksheet.has_vml_)
-    {
-      vml_t vml{worksheet.vml_data_id_str_, worksheet.comment_objs_, worksheet.button_objs_, worksheet.vml_shape_id_,
-                worksheet.comment_display_default_};
-      const std::string xml_data = vml.assemble_xml_file();
-      add_buffer_to_zip(xml_data, std::format("xl/drawings/vmlDrawing{}.vml", index));
-      index++;
-    }
-
-    if(worksheet.has_header_vml())
-    {
-      write_vml_drawing_rels_file(worksheet, index);
-      vml_t vml{worksheet.vml_header_id_str_, worksheet.header_image_objs_, worksheet.vml_header_id_ * 1024};
-      const std::string xml_data = vml.assemble_xml_file();
-      add_buffer_to_zip(xml_data, std::format("xl/drawings/vmlDrawing{}.vml", index));
-      index++;
-    }
-  }
-}
-
-void packager_t::write_comment_files(const workbook_t& workbook)
-{
-  for(uint32_t index{1}; const auto& worksheet: workbook.worksheets_)
-  {
-    if(!worksheet.has_comments_)
-    {
-      continue;
-    }
-
-    comment_t comment{worksheet.comment_objs_, worksheet.comment_author_};
-    const std::string xml_data = comment.assemble_xml_file();
-    add_buffer_to_zip(xml_data, std::format("xl/comments{}.xml", index));
-    index++;
-  }
-}
-
-void packager_t::write_drawing_files(const workbook_t& workbook)
-{
-  for(size_t index{1}; const auto* sheet: workbook.sheets_)
-  {
-    if(sheet->drawing_.has_value())
-    {
-      const std::string xml_data = sheet->drawing_->assemble_xml_file();
-      add_buffer_to_zip(xml_data, std::format("xl/drawings/drawing{}.xml", index));
-      index++;
-    }
-  }
-}
-
 void packager_t::write_drawing_rels_file(const workbook_t& workbook)
 {
   for(size_t index{1}; const auto& sheet: workbook.sheets_)
@@ -466,19 +349,6 @@ void packager_t::write_image_files(const workbook_t& workbook)
       }
     }
   }
-}
-
-void packager_t::write_vml_drawing_rels_file(const worksheet_t& worksheet, uint32_t index)
-{
-  relationships_t relationships;
-
-  for(const auto& [type, target, target_mode]: worksheet.vml_drawing_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  const std::string xml_data = relationships.assemble_xml_file();
-  add_buffer_to_zip(xml_data, std::format("xl/drawings/_rels/vmlDrawing{}.vml.rels", index));
 }
 
 void packager_t::write_rich_value_rels_file(const workbook_t& workbook)
@@ -562,34 +432,6 @@ void packager_t::write_rich_value_types_file(const workbook_t& workbook)
   {
     const std::string xml_data = rich_value_types_t::assemble_xml_file();
     add_buffer_to_zip(xml_data, "xl/richData/rdRichValueTypes.xml");
-  }
-}
-
-void packager_t::write_chart_files(const workbook_t& workbook)
-{
-  for(uint32_t index{1}; const auto& chart: workbook.ordered_charts_)
-  {
-    const std::string xml_data = chart->assemble_xml_file();
-    add_buffer_to_zip(xml_data, std::format("xl/charts/chart{}.xml", index));
-    index++;
-  }
-}
-
-void packager_t::write_table_files(const workbook_t& workbook)
-{
-  for(uint32_t index{1}; const auto& worksheet: workbook.worksheets_)
-  {
-    if(!worksheet.table_objs_.empty())
-    {
-      for(const auto& table_obj: worksheet.table_objs_)
-      {
-        const table_t table{table_obj};
-
-        const std::string xml_data = table.assemble_xml_file();
-        add_buffer_to_zip(xml_data, std::format("xl/tables/table{}.xml", index));
-        index++;
-      }
-    }
   }
 }
 

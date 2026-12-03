@@ -761,7 +761,7 @@ private:
   [[nodiscard]] std::string write_content_types_file() const;
   [[nodiscard]] std::string write_root_rels_file() const;
   [[nodiscard]] std::string write_workbook_rels_file() const;
-  [[nodiscard]] std::string write_workbook_file(workbook_t& workbook);
+  [[nodiscard]] std::string write_vml_drawing_rels_file(const worksheet_t& worksheet) const;
 
   static const size_t XWPP_SHEETNAME_MAX{31};
 

@@ -9,10 +9,15 @@
 #include "xwpp/workbook.h"
 
 #include "xwpp/content_types.h"
+#include "xwpp/custom.h"
 #include "xwpp/exception.h"
 #include "xwpp/packager.h"
 #include "xwpp/relationships.h"
+#include "xwpp/styles.h"
+#include "xwpp/table.h"
+#include "xwpp/theme.h"
 #include "xwpp/utility.h"
+#include "xwpp/vml.h"
 #include "xwpp/xmlwriter.h"
 
 #include <algorithm>
@@ -138,7 +143,6 @@ void workbook_t::save(const std::filesystem::path& filename)
   // Create a packager object to assemble sub-elements into a zip file.
   packager_t pkg(filename);
 
-  // TODO
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
   pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
   pkg.add_buffer_to_zip(write_workbook_rels_file(), "xl/_rels/workbook.xml.rels");
@@ -155,6 +159,95 @@ void workbook_t::save(const std::filesystem::path& filename)
     index++;
   }
   pkg.add_buffer_to_zip(assemble_xml_file(), "xl/workbook.xml");
+  for(uint32_t index{1}; const auto& chart: ordered_charts_)
+  {
+    pkg.add_buffer_to_zip(chart->assemble_xml_file(), std::format("xl/charts/chart{}.xml", index));
+    index++;
+  }
+  for(size_t index{1}; const auto* sheet: sheets_)
+  {
+    if(sheet->drawing_.has_value())
+    {
+      pkg.add_buffer_to_zip(sheet->drawing_->assemble_xml_file(), std::format("xl/drawings/drawing{}.xml", index));
+      index++;
+    }
+  }
+
+  // TODO mutualiser le parcours et mettre les write dans worksheet_t
+  for(uint32_t index{1}; const auto& worksheet: worksheets_)
+  {
+    if(!worksheet.has_vml_ && !worksheet.has_header_vml())
+    {
+      continue;
+    }
+
+    if(worksheet.has_vml_)
+    {
+      vml_t vml{worksheet.vml_data_id_str_, worksheet.comment_objs_, worksheet.button_objs_, worksheet.vml_shape_id_,
+                worksheet.comment_display_default_};
+      pkg.add_buffer_to_zip(vml.assemble_xml_file(), std::format("xl/drawings/vmlDrawing{}.vml", index));
+      index++;
+    }
+
+    if(worksheet.has_header_vml())
+    {
+      // TODO write_vml_drawing_rels_file dans worksheet_t (et a tester en TU)
+      pkg.add_buffer_to_zip(write_vml_drawing_rels_file(worksheet), std::format("xl/drawings/_rels/vmlDrawing{}.vml.rels", index));
+
+      vml_t vml{worksheet.vml_header_id_str_, worksheet.header_image_objs_, worksheet.vml_header_id_ * 1024};
+      pkg.add_buffer_to_zip(vml.assemble_xml_file(), std::format("xl/drawings/vmlDrawing{}.vml", index));
+      index++;
+    }
+  }
+
+  for(uint32_t index{1}; const auto& worksheet: worksheets_)
+  {
+    if(!worksheet.has_comments_)
+    {
+      continue;
+    }
+
+    comment_t comment{worksheet.comment_objs_, worksheet.comment_author_};
+    pkg.add_buffer_to_zip(comment.assemble_xml_file(), std::format("xl/comments{}.xml", index));
+    index++;
+  }
+
+  for(uint32_t index{1}; const auto& worksheet: worksheets_)
+  {
+    if(!worksheet.table_objs_.empty())
+    {
+      for(const auto& table_obj: worksheet.table_objs_)
+      {
+        const table_t table{table_obj};
+
+        pkg.add_buffer_to_zip(table.assemble_xml_file(), std::format("xl/tables/table{}.xml", index));
+        index++;
+      }
+    }
+  }
+
+  // Skip the sharedStrings file if there are no shared strings.
+  if(sst_.has_string())
+  {
+    pkg.add_buffer_to_zip(sst_.assemble_xml_file(), "xl/sharedStrings.xml");
+  }
+
+  if(!custom_properties_.empty())
+  {
+    const custom_t custom(custom_properties_);
+    pkg.add_buffer_to_zip(custom.assemble_xml_file(), "docProps/custom.xml");
+  }
+
+  pkg.add_buffer_to_zip(theme_t::assemble_xml_file(), "xl/theme/theme1.xml");
+
+  style_t styles{font_count_,       fill_count_,   border_count_,
+                 num_format_count_, has_comments_, used_xf_formats_,
+                 used_dxf_formats_};
+  pkg.add_buffer_to_zip(styles.assemble_xml_file(), "xl/styles.xml");
+
+
+
+  // TODO
 
   // Create the package.
   pkg.create_package(*this);
@@ -1693,7 +1786,17 @@ std::string workbook_t::write_workbook_rels_file() const
   return relationships.assemble_xml_file();
 }
 
+std::string workbook_t::write_vml_drawing_rels_file(const worksheet_t& worksheet) const
+{
+  relationships_t relationships;
 
+  for(const auto& [type, target, target_mode]: worksheet.vml_drawing_links_)
+  {
+    relationships.add_worksheet(type, target, target_mode);
+  }
+
+  return relationships.assemble_xml_file();
+}
 
 
 
