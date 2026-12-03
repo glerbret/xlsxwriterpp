@@ -45,12 +45,6 @@ public:
   void create_package(workbook_t& workbook);
 
 private:
-//  void write_content_types_file(const workbook_t& workbook);
-  void write_root_rels_file(const workbook_t& workbook);
-  void write_workbook_rels_file(const workbook_t& workbook);
-  void write_worksheet_files(workbook_t& workbook);
-  void write_chartsheet_files(workbook_t& workbook);
-  void write_workbook_file(workbook_t& workbook);
   void write_styles_file(const workbook_t& workbook);
   void write_shared_strings_file(const workbook_t& workbook);
   void write_theme_file();

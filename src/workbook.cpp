@@ -11,6 +11,7 @@
 #include "xwpp/content_types.h"
 #include "xwpp/exception.h"
 #include "xwpp/packager.h"
+#include "xwpp/relationships.h"
 #include "xwpp/utility.h"
 #include "xwpp/xmlwriter.h"
 
@@ -139,6 +140,21 @@ void workbook_t::save(const std::filesystem::path& filename)
 
   // TODO
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
+  pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
+  pkg.add_buffer_to_zip(write_workbook_rels_file(), "xl/_rels/workbook.xml.rels");
+  // Use ref to modify worksheet (add relations in external_hyperlinks_)
+  for(size_t index{1}; auto& worksheet: worksheets_)
+  {
+    pkg.add_buffer_to_zip(worksheet.assemble_xml_file(), std::format("xl/worksheets/sheet{}.xml", index));
+    index++;
+  }
+
+  for(size_t index{1}; auto& chartsheet: chartsheets_)
+  {
+    pkg.add_buffer_to_zip(chartsheet.assemble_xml_file(), std::format("xl/chartsheets/sheet{}.xml", index));
+    index++;
+  }
+  pkg.add_buffer_to_zip(assemble_xml_file(), "xl/workbook.xml");
 
   // Create the package.
   pkg.create_package(*this);
@@ -1617,6 +1633,65 @@ std::string workbook_t::write_content_types_file() const
   return content_types.assemble_xml_file();
 }
 
+std::string workbook_t::write_root_rels_file() const
+{
+  relationships_t relationships;
+  relationships.add_document("/officeDocument", "xl/workbook.xml");
+  relationships.add_package("/metadata/core-properties", "docProps/core.xml");
+  relationships.add_document("/extended-properties", "docProps/app.xml");
+  if(!custom_properties_.empty())
+  {
+    relationships.add_document("/custom-properties", "docProps/custom.xml");
+  }
+
+  return relationships.assemble_xml_file();
+}
+
+std::string workbook_t::write_workbook_rels_file() const
+{
+  relationships_t relationships;
+  uint32_t worksheet_index{1};
+  uint32_t chartsheet_index{1};
+
+  for(const auto* sheet: sheets_)
+  {
+    if(sheet->is_chartsheet())
+    {
+      relationships.add_document("/chartsheet", std::format("chartsheets/sheet{}.xml", chartsheet_index));
+      chartsheet_index++;
+    }
+    else
+    {
+      relationships.add_document("/worksheet", std::format("worksheets/sheet{}.xml", worksheet_index));
+      worksheet_index++;
+    }
+  }
+
+  relationships.add_document("/theme", "theme/theme1.xml");
+  relationships.add_document("/styles", "styles.xml");
+
+  if(sst_.has_string())
+  {
+    relationships.add_document("/sharedStrings", "sharedStrings.xml");
+  }
+
+  if(!vba_project_.empty())
+  {
+    relationships.add_ms_package("/vbaProject", "vbaProject.bin");
+  }
+
+  if(has_metadata_)
+  {
+    relationships.add_document("/sheetMetadata", "metadata.xml");
+  }
+
+  if(has_embedded_images_)
+  {
+    relationships.add_rich_value();
+  }
+
+  return relationships.assemble_xml_file();
+}
 
 
 
