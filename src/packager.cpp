@@ -116,9 +116,6 @@ void packager_t::add_buffer_to_zip(std::string_view buffer, const std::string& f
 
 void packager_t::create_package(workbook_t& workbook)
 {
-  write_worksheet_rels_file(workbook);
-  write_chartsheet_rels_file(workbook);
-  write_drawing_rels_file(workbook);
   write_image_files(workbook);
   add_vba_project(workbook);
   add_vba_project_signature(workbook);
@@ -194,112 +191,6 @@ void packager_t::write_core_file(const workbook_t& workbook)
 
   const std::string xml_data = core.assemble_xml_file();
   add_buffer_to_zip(xml_data, "docProps/core.xml");
-}
-
-void packager_t::write_worksheet_rels_file(const workbook_t& workbook)
-{
-  for(uint32_t index{0}; const auto& worksheet: workbook.worksheets_)
-  {
-    relationships_t relationships;
-
-    index++;
-
-    if(worksheet.external_hyperlinks_.empty() && worksheet.external_drawing_links_.empty() &&
-       worksheet.external_table_links_.empty() && !worksheet.external_vml_header_link_.has_value() &&
-       !worksheet.external_vml_comment_link_.has_value() && !worksheet.external_background_link_.has_value() &&
-       !worksheet.external_comment_link_.has_value())
-    {
-      continue;
-    }
-
-    for(const auto& [type, target, target_mode]: worksheet.external_hyperlinks_)
-    {
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    for(const auto& [type, target, target_mode]: worksheet.external_drawing_links_)
-    {
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    if(worksheet.external_vml_comment_link_.has_value())
-    {
-      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-      const auto [type, target, target_mode] = worksheet.external_vml_comment_link_.value();
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    if(worksheet.external_vml_header_link_.has_value())
-    {
-      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-      const auto [type, target, target_mode] = worksheet.external_vml_header_link_.value();
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    if(worksheet.external_background_link_.has_value())
-    {
-      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-      const auto [type, target, target_mode] = worksheet.external_background_link_.value();
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    for(const auto& [type, target, target_mode]: worksheet.external_table_links_)
-    {
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    if(worksheet.external_comment_link_.has_value())
-    {
-      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-      const auto [type, target, target_mode] = worksheet.external_comment_link_.value();
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    const std::string xml_data = relationships.assemble_xml_file();
-    add_buffer_to_zip(xml_data, std::format("xl/worksheets/_rels/sheet{}.xml.rels", index));
-  }
-}
-
-void packager_t::write_chartsheet_rels_file(const workbook_t& workbook)
-{
-  for(size_t index{0}; const auto& chartsheet: workbook.chartsheets_)
-  {
-    relationships_t relationships;
-
-    index++;
-
-    if(chartsheet.external_drawing_links_.empty())
-    {
-      continue;
-    }
-
-    for(const auto& [type, target, target_mode]: chartsheet.external_drawing_links_)
-    {
-      relationships.add_worksheet(type, target, target_mode);
-    }
-
-    const std::string xml_data = relationships.assemble_xml_file();
-    add_buffer_to_zip(xml_data, std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index));
-  }
-}
-
-void packager_t::write_drawing_rels_file(const workbook_t& workbook)
-{
-  for(size_t index{1}; const auto& sheet: workbook.sheets_)
-  {
-    if(!sheet->drawing_links_.empty())
-    {
-      relationships_t relationships;
-      for(const auto& [type, target, target_mode]: sheet->drawing_links_)
-      {
-        relationships.add_worksheet(type, target, target_mode);
-      }
-
-      const std::string xml_data = relationships.assemble_xml_file();
-      add_buffer_to_zip(xml_data, std::format("xl/drawings/_rels/drawing{}.xml.rels", index));
-      index++;
-    }
-  }
 }
 
 void packager_t::write_image_files(const workbook_t& workbook)
