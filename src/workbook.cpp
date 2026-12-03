@@ -254,9 +254,8 @@ void workbook_t::save(const std::filesystem::path& filename)
     {
       pkg.add_buffer_to_zip(write_worksheet_rels_file(worksheet),
                             std::format("xl/worksheets/_rels/sheet{}.xml.rels", index));
-      index++;
     }
-
+    index++;
   }
 
   for(size_t index{1}; const auto& chartsheet: chartsheets_)
@@ -265,8 +264,8 @@ void workbook_t::save(const std::filesystem::path& filename)
     {
       pkg.add_buffer_to_zip(write_chartsheet_rels_file(chartsheet),
                             std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index));
-      index++;
     }
+    index++;
   }
 
   for(size_t index{1}; const auto* sheet: sheets_)
