@@ -3690,11 +3690,11 @@ void worksheet_t::validate_conditional_data_bar(cond_format_obj_t& cond_format,
   {
     if(min_rule_type == conditional_format_rule_types_t::NONE)
     {
-      cond_format.min_rule_type = conditional_format_rule_types_t::AUTO_MIN;
+      cond_format.auto_min = true;
     }
     if(max_rule_type == conditional_format_rule_types_t::NONE)
     {
-      cond_format.max_rule_type = conditional_format_rule_types_t::AUTO_MAX;
+      cond_format.auto_max = true;
     }
   }
 
@@ -6457,8 +6457,8 @@ std::string worksheet_t::write_x14_data_bar(const cond_format_obj_t& cond_format
   }
 
   std::string xml_data = xml_start_tag("x14:dataBar", attributes);
-  xml_data += write_x14_cfvo(cond_format.min_rule_type, cond_format.min_value, cond_format.min_value_string);
-  xml_data += write_x14_cfvo(cond_format.max_rule_type, cond_format.max_value, cond_format.max_value_string);
+  xml_data += write_x14_cfvo(cond_format.auto_min ? conditional_format_rule_types_t::AUTO_MIN : cond_format.min_rule_type, cond_format.min_value, cond_format.min_value_string);
+  xml_data += write_x14_cfvo(cond_format.auto_max ? conditional_format_rule_types_t::AUTO_MAX : cond_format.max_rule_type, cond_format.max_value, cond_format.max_value_string);
 
   if(!cond_format.bar_no_border)
   {

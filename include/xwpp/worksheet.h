@@ -1998,6 +1998,8 @@ struct cond_format_obj_t
   conditional_format_rule_types_t max_rule_type{conditional_format_rule_types_t::NONE};
   color_t max_color;
   bool data_bar_2010{false};
+  bool auto_min{false};
+  bool auto_max{false};
   bool bar_only{false};
   bool bar_solid{false};
   bool bar_negative_color_same{false};

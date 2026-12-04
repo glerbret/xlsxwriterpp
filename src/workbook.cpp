@@ -1860,6 +1860,23 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
       pkg.add_buffer_to_zip(xml_file, std::format("xl/comments{}.xml", index++));
     }
   }
+  for(uint32_t index{1}; const auto& worksheet: worksheets_)
+  {
+    for(const auto& table_obj: worksheet.table_objs_)
+    {
+      const table_t table{table_obj};
+      pkg.add_buffer_to_zip(table.assemble_xml_file(), std::format("xl/tables/table{}.xml", index++));
+    }
+  }
+  if(sst_.has_string())
+  {
+    pkg.add_buffer_to_zip(sst_.assemble_xml_file(), "xl/sharedStrings.xml");
+  }
+  if(!custom_properties_.empty())
+  {
+    const custom_t custom(custom_properties_);
+    pkg.add_buffer_to_zip(custom.assemble_xml_file(), "docProps/custom.xml");
+  }
 
 
 
@@ -1867,31 +1884,7 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
 
 
   // TODO
-  for(uint32_t index{1}; const auto& worksheet: worksheets_)
-  {
-    if(!worksheet.table_objs_.empty())
-    {
-      for(const auto& table_obj: worksheet.table_objs_)
-      {
-        const table_t table{table_obj};
 
-        pkg.add_buffer_to_zip(table.assemble_xml_file(), std::format("xl/tables/table{}.xml", index));
-        index++;
-      }
-    }
-  }
-
-  // Skip the sharedStrings file if there are no shared strings.
-  if(sst_.has_string())
-  {
-    pkg.add_buffer_to_zip(sst_.assemble_xml_file(), "xl/sharedStrings.xml");
-  }
-
-  if(!custom_properties_.empty())
-  {
-    const custom_t custom(custom_properties_);
-    pkg.add_buffer_to_zip(custom.assemble_xml_file(), "docProps/custom.xml");
-  }
 
   pkg.add_buffer_to_zip(theme_t::assemble_xml_file(), "xl/theme/theme1.xml");
 
