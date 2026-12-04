@@ -8,11 +8,13 @@
 
 #include "xwpp/worksheet.h"
 
+#include "xwpp/comment.h"
 #include "xwpp/drawing.h"
 #include "xwpp/exception.h"
 #include "xwpp/shared_strings.h"
 #include "xwpp/styles.h"
 #include "xwpp/utility.h"
+#include "xwpp/vml.h"
 #include "xwpp/xmlwriter.h"
 
 #include <algorithm>
@@ -3434,6 +3436,34 @@ std::string worksheet_t::assemble_xml_file()
   xml_data += xml_end_tag("worksheet");
 
   return xml_data;
+}
+
+std::string worksheet_t::write_vml_file() const
+{
+  if(has_vml_)
+  {
+    vml_t vml{vml_data_id_str_, comment_objs_, button_objs_, vml_shape_id_, comment_display_default_};
+    return vml.assemble_xml_file();
+  }
+
+  return {};
+}
+
+std::string worksheet_t::write_header_vml_file() const
+{
+  vml_t vml{vml_header_id_str_, get_header_image_objs(), vml_header_id_ * 1024};
+  return vml.assemble_xml_file();
+}
+
+std::string worksheet_t::write_comment_file() const
+{
+  if(has_comments_)
+  {
+    comment_t comment{comment_objs_, comment_author_};
+    return comment.assemble_xml_file();
+  }
+
+  return {};
 }
 
 bool worksheet_t::has_background_image() const

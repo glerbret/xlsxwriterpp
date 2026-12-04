@@ -5264,8 +5264,11 @@ public:
    */
   void set_start_page(uint16_t start_page);
 
-  // Used by packager.
+  // Used by workbook for packaging.
   [[nodiscard]] std::string assemble_xml_file();
+  [[nodiscard]] std::string write_vml_file() const;
+  [[nodiscard]] std::string write_header_vml_file() const;
+  [[nodiscard]] std::string write_comment_file() const;
 
   // Getter.
   [[nodiscard]] bool has_background_image() const override;

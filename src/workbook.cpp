@@ -9,6 +9,7 @@
 #include "xwpp/workbook.h"
 
 #include "xwpp/app.h"
+#include "xwpp/comment.h"
 #include "xwpp/content_types.h"
 #include "xwpp/core.h"
 #include "xwpp/custom.h"
@@ -24,7 +25,6 @@
 #include "xwpp/table.h"
 #include "xwpp/theme.h"
 #include "xwpp/utility.h"
-#include "xwpp/vml.h"
 #include "xwpp/xmlwriter.h"
 
 #include <algorithm>
@@ -1683,18 +1683,6 @@ std::string workbook_t::write_workbook_rels_file() const
   return relationships.assemble_xml_file();
 }
 
-std::string workbook_t::write_vml_drawing_rels_file(const worksheet_t& worksheet) const
-{
-  relationships_t relationships;
-
-  for(const auto& [type, target, target_mode]: worksheet.vml_drawing_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  return relationships.assemble_xml_file();
-}
-
 std::string workbook_t::write_worksheet_rels_file(const worksheet_t& worksheet) const
 {
   relationships_t relationships;
@@ -1830,6 +1818,7 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
   pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
   pkg.add_buffer_to_zip(write_workbook_rels_file(), "xl/_rels/workbook.xml.rels");
+  // TODO a decouper en petite fonction
   // Use ref to modify worksheet (add relations in external_hyperlinks_)
   for(auto [index, worksheet]: std::ranges::views::enumerate(worksheets_))
   {
@@ -1844,63 +1833,40 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
   {
     pkg.add_buffer_to_zip(chart->assemble_xml_file(), std::format("xl/charts/chart{}.xml", index + 1));
   }
-
-
-
-
-
-  // TODO a decouper en petite fonction
-
-
   for(size_t index{1}; const auto* sheet: sheets_)
   {
-    if(sheet->drawing_.has_value())
+    if(const std::string xml_file = sheet->write_drawing_file(); !xml_file.empty())
     {
-      pkg.add_buffer_to_zip(sheet->drawing_->assemble_xml_file(), std::format("xl/drawings/drawing{}.xml", index));
-      index++;
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/drawings/drawing{}.xml", index++));
     }
   }
-
-  // TODO mutualiser le parcours et mettre les write dans worksheet_t
   for(uint32_t index{1}; const auto& worksheet: worksheets_)
   {
-    if(!worksheet.has_vml_ && !worksheet.has_header_vml())
+    if(const std::string xml_file = worksheet.write_vml_file(); !xml_file.empty())
     {
-      continue;
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/drawings/vmlDrawing{}.vml", index++));
     }
-
-    if(worksheet.has_vml_)
-    {
-      vml_t vml{worksheet.vml_data_id_str_, worksheet.comment_objs_, worksheet.button_objs_, worksheet.vml_shape_id_,
-                worksheet.comment_display_default_};
-      pkg.add_buffer_to_zip(vml.assemble_xml_file(), std::format("xl/drawings/vmlDrawing{}.vml", index));
-      index++;
-    }
-
     if(worksheet.has_header_vml())
     {
-      // TODO write_vml_drawing_rels_file dans worksheet_t (et a tester en TU)
-      pkg.add_buffer_to_zip(write_vml_drawing_rels_file(worksheet),
+      pkg.add_buffer_to_zip(worksheet.write_vml_drawing_rels_file(),
                             std::format("xl/drawings/_rels/vmlDrawing{}.vml.rels", index));
-
-      vml_t vml{worksheet.vml_header_id_str_, worksheet.header_image_objs_, worksheet.vml_header_id_ * 1024};
-      pkg.add_buffer_to_zip(vml.assemble_xml_file(), std::format("xl/drawings/vmlDrawing{}.vml", index));
-      index++;
+      pkg.add_buffer_to_zip(worksheet.write_header_vml_file(), std::format("xl/drawings/vmlDrawing{}.vml", index++));
     }
   }
-
   for(uint32_t index{1}; const auto& worksheet: worksheets_)
   {
-    if(!worksheet.has_comments_)
+    if(const std::string xml_file = worksheet.write_comment_file(); !xml_file.empty())
     {
-      continue;
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/comments{}.xml", index++));
     }
-
-    comment_t comment{worksheet.comment_objs_, worksheet.comment_author_};
-    pkg.add_buffer_to_zip(comment.assemble_xml_file(), std::format("xl/comments{}.xml", index));
-    index++;
   }
 
+
+
+
+
+
+  // TODO
   for(uint32_t index{1}; const auto& worksheet: worksheets_)
   {
     if(!worksheet.table_objs_.empty())
