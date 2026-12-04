@@ -42,23 +42,7 @@ public:
   void add_buffer_to_zip(std::string_view buffer, const std::string& filename);
   void add_buffer_to_zip(const std::vector<unsigned char>& buffer, const std::string& filename);
 
-  // Write the xml files that make up the XLSX OPC package.
-  void create_package(workbook_t& workbook);
-
 private:
-  void write_app_file(const workbook_t& workbook);
-  void write_core_file(const workbook_t& workbook);
-  void write_image_files(const workbook_t& workbook);
-  void write_rich_value_rels_file(const workbook_t& workbook);
-  void write_metadata_file(const workbook_t& workbook);
-  void write_rich_value_file(const workbook_t& workbook);
-  void write_rich_value_rel_file(const workbook_t& workbook);
-  void write_rich_value_structure_file(const workbook_t& workbook);
-  void write_rich_value_types_file(const workbook_t& workbook);
-  void add_vba_project(const workbook_t& workbook);
-  void add_vba_project_signature(const workbook_t& workbook);
-  void write_vba_project_rels_file(const workbook_t& workbook);
-
   zipFile zipfile_{nullptr};
   zip_fileinfo zip_fileinfo_;
   std::filesystem::path filename_;

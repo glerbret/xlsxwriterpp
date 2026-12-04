@@ -5281,10 +5281,7 @@ public:
   static const col_num_t COL_META_MAX;
 
 private:
-  friend class packager_t;
   friend class workbook_t;
-  friend class rich_value_t;
-  friend class chartsheet_t;
 
   // Insertion functions.
   void insert_cell(row_num_t row_num, col_num_t col_num, const cell_t& cell);

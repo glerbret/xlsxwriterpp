@@ -1062,7 +1062,6 @@ protected:
   [[nodiscard]] std::string write_drawings();
 
 private:
-  friend class packager_t;
   friend class workbook_t;
 
   static void set_header_footer(const std::string& str, const std::optional<header_footer_options_t>& options);

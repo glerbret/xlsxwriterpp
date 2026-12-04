@@ -175,7 +175,6 @@ public:
   [[nodiscard]] std::string assemble_xml_file();
 
 private:
-  friend class packager_t;
   friend class workbook_t;
 
   // Functions to generate XML.
