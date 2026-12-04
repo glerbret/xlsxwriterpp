@@ -717,6 +717,7 @@ public:
   [[nodiscard]] std::string assemble_xml_file();
 
 private:
+  // TODO To be removed apres refact
   friend class rich_value_t;
 
   // Functions to retrieve index of format. Provided to worksheets as callback.
