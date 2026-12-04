@@ -11,6 +11,7 @@
 #include "xwpp/comment.h"
 #include "xwpp/drawing.h"
 #include "xwpp/exception.h"
+#include "xwpp/relationships.h"
 #include "xwpp/shared_strings.h"
 #include "xwpp/styles.h"
 #include "xwpp/utility.h"
@@ -3410,7 +3411,7 @@ std::string worksheet_t::assemble_xml_file()
   xml_data += write_worksheet();
   xml_data += write_sheet_pr();
   xml_data += write_dimension();
-  xml_data += write_sheet_views();    // TODO 1
+  xml_data += write_sheet_views();
   xml_data += write_sheet_format_pr();
   xml_data += write_cols();
   xml_data += write_sheet_data();
@@ -3461,6 +3462,63 @@ std::string worksheet_t::write_comment_file() const
   {
     comment_t comment{comment_objs_, comment_author_};
     return comment.assemble_xml_file();
+  }
+
+  return {};
+}
+
+std::string worksheet_t::write_worksheet_rels_file() const
+{
+  if(!external_hyperlinks_.empty() || !get_external_drawing_links().empty() ||
+     !external_table_links_.empty() || external_vml_header_link_.has_value() ||
+     external_vml_comment_link_.has_value() || external_background_link_.has_value() ||
+     external_comment_link_.has_value())
+  {
+    relationships_t relationships;
+    for(const auto& [type, target, target_mode]: external_hyperlinks_)
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    for(const auto& [type, target, target_mode]: get_external_drawing_links())
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_vml_comment_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_vml_comment_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_vml_header_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_vml_header_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_background_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_background_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    for(const auto& [type, target, target_mode]: external_table_links_)
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    if(external_comment_link_.has_value())
+    {
+      // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+      const auto [type, target, target_mode] = external_comment_link_.value();
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    return relationships.assemble_xml_file();
   }
 
   return {};
@@ -6101,7 +6159,7 @@ std::string worksheet_t::write_data_bar_ext(cond_format_obj_t& cond_format)
   return xml_data;
 }
 
-std::string worksheet_t::write_cf_rule_time_period(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_cf_rule_time_period(const cond_format_obj_t& cond_format)
 {
   attributes_t attributes{"type", cond_format.type_string};
   const std::vector<std::string> time_periods{
@@ -6290,7 +6348,7 @@ std::string worksheet_t::write_cf_rule_top(const cond_format_obj_t& cond_format)
   return xml_empty_tag("cfRule", attributes);
 }
 
-std::string worksheet_t::write_cf_rule_icons(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_cf_rule_icons(const cond_format_obj_t& cond_format)
 {
   const attributes_t attributes{std::make_pair("type"s, cond_format.type_string),
                                 std::make_pair("priority"s, cond_format.dxf_priority)};
@@ -6381,7 +6439,7 @@ std::string worksheet_t::write_ext_list_data_bars() const
 std::string worksheet_t::write_conditional_formatting_2010(const std::vector<xwpp::cond_format_obj_t>& cond_formats)
 {
   std::string xml_data;
-  for(auto& cond_format: cond_formats)
+  for(const auto& cond_format: cond_formats)
   {
     if(cond_format.data_bar_2010)
     {

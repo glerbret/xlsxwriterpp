@@ -1008,6 +1008,7 @@ public:
   // Function used by workbook for packaging.
   [[nodiscard]] std::string write_drawing_file() const;
   [[nodiscard]] std::string write_vml_drawing_rels_file() const;
+  [[nodiscard]] std::string write_drawing_rels_file() const;
 
   // Copy/move constructor and assignment operator are `deleted` so
   // reference return by `add_worksheet()`/`add_chartsheet()` cannot by
@@ -1051,6 +1052,7 @@ protected:
   [[nodiscard]] virtual size_t get_table_count() const;
   [[nodiscard]] uint16_t rel_count_next_value();
   [[nodiscard]] std::vector<vml_obj_t> get_header_image_objs() const;
+  [[nodiscard]] std::vector<std::tuple<std::string, std::string, std::string>> get_external_drawing_links() const;
 
   // Functions to generate XML.
   [[nodiscard]] std::string write_tab_color() const;

@@ -454,7 +454,7 @@ style_t::style_t(uint32_t font_count, uint32_t fill_count, uint32_t border_count
 {
 }
 
-std::string style_t::assemble_xml_file()
+std::string style_t::assemble_xml_file() const
 {
   std::string xml_data = xml_declaration();
   xml_data += write_style_sheet();
@@ -486,7 +486,7 @@ std::string style_t::write_string_fragment(const std::string& str)
   return xml_data_element("t", str, attributes);
 }
 
-std::string style_t::write_rich_font(const format_t* format)
+std::string style_t::write_rich_font(const format_t* format) const
 {
   return write_font(format, false, true);
 }
@@ -523,7 +523,7 @@ std::string style_t::write_num_fmts() const
   return xml_data;
 }
 
-std::string style_t::write_font(const format_t* format, bool is_dxf, bool is_rich_string)
+std::string style_t::write_font(const format_t* format, bool is_dxf, bool is_rich_string) const
 {
   std::string xml_data;
 
@@ -638,7 +638,7 @@ std::string style_t::write_font(const format_t* format, bool is_dxf, bool is_ric
   return xml_data;
 }
 
-std::string style_t::write_fonts()
+std::string style_t::write_fonts() const
 {
   uint32_t count{font_count_};
   if(has_comments_)
@@ -1069,7 +1069,7 @@ std::string style_t::write_xf(const format_t* format)
   }
 }
 
-std::string style_t::write_dxfs()
+std::string style_t::write_dxfs() const
 {
   attributes_t attributes;
   attributes.add_attribute("count", dxf_formats_.size());

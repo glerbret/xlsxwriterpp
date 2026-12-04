@@ -173,6 +173,7 @@ public:
   void protect();
 
   [[nodiscard]] std::string assemble_xml_file();
+  [[nodiscard]] std::string write_chartsheet_rels_file() const;
 
 private:
   friend class workbook_t;

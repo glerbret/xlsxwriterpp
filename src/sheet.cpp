@@ -1049,6 +1049,11 @@ std::vector<vml_obj_t> sheet_t::get_header_image_objs() const
   return header_image_objs_;
 }
 
+std::vector<std::tuple<std::string, std::string, std::string>> sheet_t::get_external_drawing_links() const
+{
+  return external_drawing_links_;
+}
+
 const std::string& sheet_t::get_sheet_name() const
 {
   return name_;
@@ -1114,6 +1119,22 @@ std::string sheet_t::write_vml_drawing_rels_file() const
   }
 
   return relationships.assemble_xml_file();
+}
+
+std::string sheet_t::write_drawing_rels_file() const
+{
+  if(!drawing_links_.empty())
+  {
+    relationships_t relationships;
+    for(const auto& [type, target, target_mode]: drawing_links_)
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+
+    return relationships.assemble_xml_file();
+  }
+
+  return {};
 }
 
 const row_num_t sheet_t::ROW_MAX{1048576};

@@ -717,9 +717,6 @@ public:
   [[nodiscard]] std::string assemble_xml_file();
 
 private:
-  // TODO To be removed apres refact
-  friend class rich_value_t;
-
   // Functions to retrieve index of format. Provided to worksheets as callback.
   int32_t get_xf_index(const format_t* format);
   int32_t get_dxf_index(const format_t* format);
@@ -759,9 +756,6 @@ private:
   [[nodiscard]] std::string write_content_types_file() const;
   [[nodiscard]] std::string write_root_rels_file() const;
   [[nodiscard]] std::string write_workbook_rels_file() const;
-  [[nodiscard]] std::string write_worksheet_rels_file(const worksheet_t& worksheet) const;
-  [[nodiscard]] std::string write_chartsheet_rels_file(const chartsheet_t& chartsheet) const;
-  [[nodiscard]] std::string write_drawing_rels_file(const sheet_t* sheet) const;
   [[nodiscard]] std::string write_app_file() const;
   void build_xml_file(const std::filesystem::path& filename);
 

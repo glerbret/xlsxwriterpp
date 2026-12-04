@@ -5271,6 +5271,7 @@ public:
   [[nodiscard]] std::string write_vml_file() const;
   [[nodiscard]] std::string write_header_vml_file() const;
   [[nodiscard]] std::string write_comment_file() const;
+  [[nodiscard]] std::string write_worksheet_rels_file() const;
 
   // Getter.
   [[nodiscard]] bool has_background_image() const override;
@@ -5374,11 +5375,11 @@ private:
   [[nodiscard]] std::string write_cf_rule_data_bar(cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_data_bar(const cond_format_obj_t& cond_format);
   [[nodiscard]] std::string write_data_bar_ext(cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_cf_rule_time_period(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_cf_rule_time_period(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_duplicate(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_average(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_top(const cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_cf_rule_icons(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_cf_rule_icons(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_icon_set(const cond_format_obj_t& cond_format);
   [[nodiscard]] std::string write_ext_list_data_bars() const;
   [[nodiscard]] static std::string write_conditional_formatting_2010(const std::vector<cond_format_obj_t>& cond_formats);

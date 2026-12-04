@@ -1683,79 +1683,6 @@ std::string workbook_t::write_workbook_rels_file() const
   return relationships.assemble_xml_file();
 }
 
-std::string workbook_t::write_worksheet_rels_file(const worksheet_t& worksheet) const
-{
-  relationships_t relationships;
-
-  for(const auto& [type, target, target_mode]: worksheet.external_hyperlinks_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  for(const auto& [type, target, target_mode]: worksheet.external_drawing_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  if(worksheet.external_vml_comment_link_.has_value())
-  {
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-    const auto [type, target, target_mode] = worksheet.external_vml_comment_link_.value();
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  if(worksheet.external_vml_header_link_.has_value())
-  {
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-    const auto [type, target, target_mode] = worksheet.external_vml_header_link_.value();
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  if(worksheet.external_background_link_.has_value())
-  {
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-    const auto [type, target, target_mode] = worksheet.external_background_link_.value();
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  for(const auto& [type, target, target_mode]: worksheet.external_table_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  if(worksheet.external_comment_link_.has_value())
-  {
-    // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
-    const auto [type, target, target_mode] = worksheet.external_comment_link_.value();
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  return relationships.assemble_xml_file();
-}
-
-std::string workbook_t::write_chartsheet_rels_file(const chartsheet_t& chartsheet) const
-{
-  relationships_t relationships;
-
-  for(const auto& [type, target, target_mode]: chartsheet.external_drawing_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  return relationships.assemble_xml_file();
-}
-
-std::string workbook_t::write_drawing_rels_file(const sheet_t* sheet) const
-{
-  relationships_t relationships;
-  for(const auto& [type, target, target_mode]: sheet->drawing_links_)
-  {
-    relationships.add_worksheet(type, target, target_mode);
-  }
-
-  return relationships.assemble_xml_file();
-}
-
 std::string workbook_t::write_app_file() const
 {
   app_t app;
@@ -1877,6 +1804,33 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
     const custom_t custom(custom_properties_);
     pkg.add_buffer_to_zip(custom.assemble_xml_file(), "docProps/custom.xml");
   }
+  pkg.add_buffer_to_zip(theme_t::assemble_xml_file(), "xl/theme/theme1.xml");
+  const style_t styles{font_count_,   fill_count_,      border_count_,    num_format_count_,
+                       has_comments_, used_xf_formats_, used_dxf_formats_};
+  pkg.add_buffer_to_zip(styles.assemble_xml_file(), "xl/styles.xml");
+  for(uint32_t index{1}; const auto& worksheet: worksheets_)
+  {
+    if(const std::string xml_file = worksheet.write_worksheet_rels_file(); !xml_file.empty())
+    {
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/worksheets/_rels/sheet{}.xml.rels", index++));
+    }
+  }
+  for(size_t index{1}; const auto& chartsheet: chartsheets_)
+  {
+    if(const std::string xml_file = chartsheet.write_chartsheet_rels_file(); !xml_file.empty())
+    {
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index++));
+    }
+  }
+  for(size_t index{1}; const auto* sheet: sheets_)
+  {
+    if(const std::string xml_file = sheet->write_drawing_rels_file(); !xml_file.empty())
+    {
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/drawings/_rels/drawing{}.xml.rels", index++));
+    }
+  }
+
+
 
 
 
@@ -1884,46 +1838,6 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
 
 
   // TODO
-
-
-  pkg.add_buffer_to_zip(theme_t::assemble_xml_file(), "xl/theme/theme1.xml");
-
-  style_t styles{font_count_,   fill_count_,      border_count_,    num_format_count_,
-                 has_comments_, used_xf_formats_, used_dxf_formats_};
-  pkg.add_buffer_to_zip(styles.assemble_xml_file(), "xl/styles.xml");
-
-  for(uint32_t index{1}; const auto& worksheet: worksheets_)
-  {
-    if(!worksheet.external_hyperlinks_.empty() || !worksheet.external_drawing_links_.empty() ||
-       !worksheet.external_table_links_.empty() || worksheet.external_vml_header_link_.has_value() ||
-       worksheet.external_vml_comment_link_.has_value() || worksheet.external_background_link_.has_value() ||
-       worksheet.external_comment_link_.has_value())
-    {
-      pkg.add_buffer_to_zip(write_worksheet_rels_file(worksheet),
-                            std::format("xl/worksheets/_rels/sheet{}.xml.rels", index));
-    }
-    index++;
-  }
-
-  for(size_t index{1}; const auto& chartsheet: chartsheets_)
-  {
-    if(!chartsheet.external_drawing_links_.empty())
-    {
-      pkg.add_buffer_to_zip(write_chartsheet_rels_file(chartsheet),
-                            std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index));
-    }
-    index++;
-  }
-
-  for(size_t index{1}; const auto* sheet: sheets_)
-  {
-    if(!sheet->drawing_links_.empty())
-    {
-      pkg.add_buffer_to_zip(write_drawing_rels_file(sheet), std::format("xl/drawings/_rels/drawing{}.xml.rels", index));
-      index++;
-    }
-  }
-
   for(size_t index{1}; const auto& worksheet: worksheets_)
   {
     if(!worksheet.image_props_.empty() || worksheet.has_embedded_image())
@@ -1984,7 +1898,6 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
     const std::vector<unsigned char> buffer{std::istreambuf_iterator<char>(vba_signature_stream), {}};
     pkg.add_buffer_to_zip(buffer, "xl/vbaProjectSignature.bin");
 
-    // TODO Contructor ?
     relationships_t relationships;
     relationships.add_ms_package("/vbaProjectSignature", "vbaProjectSignature.bin");
     pkg.add_buffer_to_zip(relationships.assemble_xml_file(), "xl/_rels/vbaProject.bin.rels");
@@ -2002,9 +1915,17 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
 
   if(has_embedded_images_)
   {
-    // TODO Constuire rich_value_t avec les bonnes valurs
-    const rich_value_t rich_value;
-    pkg.add_buffer_to_zip(rich_value.assemble_xml_file(*this), "xl/richData/rdrichvalue.xml");
+    // TODO Fct Constuire object_props_list
+    std::vector<object_properties_t> object_props_list;
+    for(const auto& worksheet: worksheets_)
+    {
+      for(const auto& object_props: worksheet.get_embedded_image_properties())
+      {
+        object_props_list.push_back(object_props);
+      }
+    }
+    const rich_value_t rich_value{num_embedded_images_, object_props_list};
+    pkg.add_buffer_to_zip(rich_value.assemble_xml_file(), "xl/richData/rdrichvalue.xml");
 
     const rich_value_rel_t rich_value_rel{num_embedded_images_};
     pkg.add_buffer_to_zip(rich_value_rel.assemble_xml_file(), "xl/richData/richValueRel.xml");
