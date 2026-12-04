@@ -3408,7 +3408,7 @@ std::string worksheet_t::assemble_xml_file()
   xml_data += write_worksheet();
   xml_data += write_sheet_pr();
   xml_data += write_dimension();
-  xml_data += write_sheet_views();
+  xml_data += write_sheet_views();    // TODO 1
   xml_data += write_sheet_format_pr();
   xml_data += write_cols();
   xml_data += write_sheet_data();
@@ -3660,11 +3660,11 @@ void worksheet_t::validate_conditional_data_bar(cond_format_obj_t& cond_format,
   {
     if(min_rule_type == conditional_format_rule_types_t::NONE)
     {
-      cond_format.auto_min = true;
+      cond_format.min_rule_type = conditional_format_rule_types_t::AUTO_MIN;
     }
     if(max_rule_type == conditional_format_rule_types_t::NONE)
     {
-      cond_format.auto_max = true;
+      cond_format.max_rule_type = conditional_format_rule_types_t::AUTO_MAX;
     }
   }
 
@@ -5254,7 +5254,7 @@ std::string worksheet_t::write_table_parts()
   return xml_data;
 }
 
-std::string worksheet_t::write_ext_list()
+std::string worksheet_t::write_ext_list() const
 {
   if(data_bar_2010_index_ == 0)
   {
@@ -6333,12 +6333,12 @@ std::string worksheet_t::write_icon_set(const cond_format_obj_t& cond_format)
   return xml_data;
 }
 
-std::string worksheet_t::write_ext_list_data_bars()
+std::string worksheet_t::write_ext_list_data_bars() const
 {
   std::string xml_data = write_ext("{78C0D931-6437-407d-A8EE-F0AAD7539E65}");
   xml_data += xml_start_tag("x14:conditionalFormattings");
 
-  for(auto& [sqref, cond_formats]: conditional_formats_)
+  for(const auto& [sqref, cond_formats]: conditional_formats_)
   {
     xml_data += write_conditional_formatting_2010(cond_formats);
   }
@@ -6348,7 +6348,7 @@ std::string worksheet_t::write_ext_list_data_bars()
   return xml_data;
 }
 
-std::string worksheet_t::write_conditional_formatting_2010(std::vector<xwpp::cond_format_obj_t>& cond_formats)
+std::string worksheet_t::write_conditional_formatting_2010(const std::vector<xwpp::cond_format_obj_t>& cond_formats)
 {
   std::string xml_data;
   for(auto& cond_format: cond_formats)
@@ -6368,7 +6368,7 @@ std::string worksheet_t::write_conditional_formatting_2010(std::vector<xwpp::con
   return xml_data;
 }
 
-std::string worksheet_t::write_x14_cf_rule(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_x14_cf_rule(const cond_format_obj_t& cond_format)
 {
   std::string xml_data = xml_start_tag(
     "x14:cfRule", attributes_t{std::make_pair("type"s, "dataBar"), std::make_pair("id"s, cond_format.guid)});
@@ -6382,7 +6382,7 @@ std::string worksheet_t::write_xm_sqref(const cond_format_obj_t& cond_format)
   return xml_data_element("xm:sqref", cond_format.sqref);
 }
 
-std::string worksheet_t::write_x14_data_bar(cond_format_obj_t& cond_format)
+std::string worksheet_t::write_x14_data_bar(const cond_format_obj_t& cond_format)
 {
   attributes_t attributes{std::make_pair("minLength"s, "0"), std::make_pair("maxLength"s, "100")};
 
@@ -6427,19 +6427,7 @@ std::string worksheet_t::write_x14_data_bar(cond_format_obj_t& cond_format)
   }
 
   std::string xml_data = xml_start_tag("x14:dataBar", attributes);
-
-  if(cond_format.auto_min)
-  {
-    cond_format.min_rule_type = conditional_format_rule_types_t::AUTO_MIN;
-  }
-
   xml_data += write_x14_cfvo(cond_format.min_rule_type, cond_format.min_value, cond_format.min_value_string);
-
-  if(cond_format.auto_max)
-  {
-    cond_format.max_rule_type = conditional_format_rule_types_t::AUTO_MAX;
-  }
-
   xml_data += write_x14_cfvo(cond_format.max_rule_type, cond_format.max_value, cond_format.max_value_string);
 
   if(!cond_format.bar_no_border)

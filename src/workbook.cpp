@@ -1830,6 +1830,20 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
   pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
   pkg.add_buffer_to_zip(write_workbook_rels_file(), "xl/_rels/workbook.xml.rels");
+  // Use ref to modify worksheet (add relations in external_hyperlinks_)
+  for(auto [index, worksheet]: std::ranges::views::enumerate(worksheets_))
+  {
+    pkg.add_buffer_to_zip(worksheet.assemble_xml_file(), std::format("xl/worksheets/sheet{}.xml", index + 1));
+  }
+  for(auto [index, chartsheet]: std::ranges::views::enumerate(chartsheets_))
+  {
+    pkg.add_buffer_to_zip(chartsheet.assemble_xml_file(), std::format("xl/chartsheets/sheet{}.xml", index + 1));
+  }
+  pkg.add_buffer_to_zip(assemble_xml_file(), "xl/workbook.xml");
+  for(auto [index, chart]: std::ranges::views::enumerate(ordered_charts_))
+  {
+    pkg.add_buffer_to_zip(chart->assemble_xml_file(), std::format("xl/charts/chart{}.xml", index + 1));
+  }
 
 
 
@@ -1837,24 +1851,7 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
 
   // TODO a decouper en petite fonction
 
-  // Use ref to modify worksheet (add relations in external_hyperlinks_)
-  for(size_t index{1}; auto& worksheet: worksheets_)
-  {
-    pkg.add_buffer_to_zip(worksheet.assemble_xml_file(), std::format("xl/worksheets/sheet{}.xml", index));
-    index++;
-  }
 
-  for(size_t index{1}; auto& chartsheet: chartsheets_)
-  {
-    pkg.add_buffer_to_zip(chartsheet.assemble_xml_file(), std::format("xl/chartsheets/sheet{}.xml", index));
-    index++;
-  }
-  pkg.add_buffer_to_zip(assemble_xml_file(), "xl/workbook.xml");
-  for(uint32_t index{1}; const auto& chart: ordered_charts_)
-  {
-    pkg.add_buffer_to_zip(chart->assemble_xml_file(), std::format("xl/charts/chart{}.xml", index));
-    index++;
-  }
   for(size_t index{1}; const auto* sheet: sheets_)
   {
     if(sheet->drawing_.has_value())

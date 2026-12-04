@@ -1998,8 +1998,6 @@ struct cond_format_obj_t
   conditional_format_rule_types_t max_rule_type{conditional_format_rule_types_t::NONE};
   color_t max_color;
   bool data_bar_2010{false};
-  bool auto_min{false};
-  bool auto_max{false};
   bool bar_only{false};
   bool bar_solid{false};
   bool bar_negative_color_same{false};
@@ -5344,7 +5342,7 @@ private:
   [[nodiscard]] std::string write_legacy_drawing_hf();
   [[nodiscard]] std::string write_picture();
   [[nodiscard]] std::string write_table_parts();
-  [[nodiscard]] std::string write_ext_list();
+  [[nodiscard]] std::string write_ext_list() const;
   [[nodiscard]] std::string write_row(const row_t& row, const std::string& spans) const;
   [[nodiscard]] std::string write_row(const row_t& row) const;
   [[nodiscard]] std::string write_rows() const;
@@ -5377,11 +5375,11 @@ private:
   [[nodiscard]] static std::string write_cf_rule_top(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_icons(cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_icon_set(const cond_format_obj_t& cond_format);
-  [[nodiscard]] std::string write_ext_list_data_bars();
-  [[nodiscard]] static std::string write_conditional_formatting_2010(std::vector<cond_format_obj_t>& cond_formats);
-  [[nodiscard]] static std::string write_x14_cf_rule(cond_format_obj_t& cond_format);
+  [[nodiscard]] std::string write_ext_list_data_bars() const;
+  [[nodiscard]] static std::string write_conditional_formatting_2010(const std::vector<cond_format_obj_t>& cond_formats);
+  [[nodiscard]] static std::string write_x14_cf_rule(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_xm_sqref(const cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_x14_data_bar(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_x14_data_bar(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_data_validation(const data_val_obj_t& validation);
 
   // Getter for properties
