@@ -89,72 +89,21 @@ workbook_t::workbook_t(bool use_1904_epoch, bool use_zip64)
   get_xf_index(default_format_);
 }
 
-void workbook_t::save(const std::filesystem::path& filename)
+void workbook_t::build_xml_file(const std::filesystem::path& filename)
 {
-  // Add a default worksheet if none have been added.
-  if(sheets_.empty())
-  {
-    add_worksheet();
-  }
-
-  // Ensure that at least one worksheet has been selected.
-  if(active_sheet_ == 0)
-  {
-    auto* sheet = sheets_.front();
-    if(!sheet->is_chartsheet())
-    {
-      dynamic_cast<worksheet_t*>(sheet)->select();
-    }
-  }
-
-  // Check if a metadata file is needed.
-  for(const auto& worksheet: worksheets_)
-  {
-    if(worksheet.has_dynamic_functions_)
-    {
-      has_metadata_          = true;
-      has_dynamic_functions_ = true;
-    }
-
-    if(worksheet.has_embedded_image())
-    {
-      has_metadata_        = true;
-      has_embedded_images_ = true;
-    }
-  }
-
-  // Set workbook and worksheet VBA codenames if a macro has been added.
-  if(!vba_project_.empty())
-  {
-    if(vba_codename_.empty())
-    {
-      set_vba_name("ThisWorkbook");
-    }
-
-    for(auto& worksheet: worksheets_)
-    {
-      if(worksheet.get_vba_name().empty())
-      {
-        worksheet.set_vba_name(std::format("Sheet{}", worksheet.get_sheet_index() + 1));
-      }
-    }
-  }
-
-  // Prepare the element to package.
-  prepare_vml();
-  prepare_defined_names();
-  prepare_drawings();
-  add_chart_cache_data();
-  prepare_tables();
-
   // Create a packager object to assemble sub-elements into a zip file.
   packager_t pkg(filename);
-
-  // TODO a decouper en petite fonction
 
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
   pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
   pkg.add_buffer_to_zip(write_workbook_rels_file(), "xl/_rels/workbook.xml.rels");
+
+
+
+
+
+  // TODO a decouper en petite fonction
+
   // Use ref to modify worksheet (add relations in external_hyperlinks_)
   for(size_t index{1}; auto& worksheet: worksheets_)
   {
@@ -345,14 +294,10 @@ void workbook_t::save(const std::filesystem::path& filename)
     std::ifstream vba_signature_stream{vba_project_signature_, std::ios::binary};
     const std::vector<unsigned char> buffer{std::istreambuf_iterator<char>(vba_signature_stream), {}};
     pkg.add_buffer_to_zip(buffer, "xl/vbaProjectSignature.bin");
-  }
 
-  if(!vba_project_signature_.empty())
-  {
     // TODO Contructor ?
     relationships_t relationships;
     relationships.add_ms_package("/vbaProjectSignature", "vbaProjectSignature.bin");
-
     pkg.add_buffer_to_zip(relationships.assemble_xml_file(), "xl/_rels/vbaProject.bin.rels");
   }
 
@@ -371,27 +316,15 @@ void workbook_t::save(const std::filesystem::path& filename)
     // TODO Constuire rich_value_t avec les bonnes valurs
     const rich_value_t rich_value;
     pkg.add_buffer_to_zip(rich_value.assemble_xml_file(*this), "xl/richData/rdrichvalue.xml");
-  }
 
-  if(has_embedded_images_)
-  {
     const rich_value_rel_t rich_value_rel{num_embedded_images_};
     pkg.add_buffer_to_zip(rich_value_rel.assemble_xml_file(), "xl/richData/richValueRel.xml");
-  }
 
-  if(has_embedded_images_)
-  {
     pkg.add_buffer_to_zip(rich_value_types_t::assemble_xml_file(), "xl/richData/rdRichValueTypes.xml");
-  }
 
-  if(has_embedded_images_)
-  {
     const rich_value_structure_t rich_value_structure{has_embedded_image_descriptions_};
     pkg.add_buffer_to_zip(rich_value_structure.assemble_xml_file(), "xl/richData/rdrichvaluestructure.xml");
-  }
 
-  if(has_embedded_images_)
-  {
     relationships_t relationships;
 
     for(size_t index{1}; const auto& worksheet: worksheets_)
@@ -413,6 +346,67 @@ void workbook_t::save(const std::filesystem::path& filename)
   }
 
   pkg.add_buffer_to_zip(write_app_file(), "docProps/app.xml");
+}
+
+void workbook_t::save(const std::filesystem::path& filename)
+{
+  // Add a default worksheet if none have been added.
+  if(sheets_.empty())
+  {
+    add_worksheet();
+  }
+
+  // Ensure that at least one worksheet has been selected.
+  if(active_sheet_ == 0)
+  {
+    auto* sheet = sheets_.front();
+    if(!sheet->is_chartsheet())
+    {
+      dynamic_cast<worksheet_t*>(sheet)->select();
+    }
+  }
+
+  // Check if a metadata file is needed.
+  for(const auto& worksheet: worksheets_)
+  {
+    if(worksheet.has_dynamic_functions_)
+    {
+      has_metadata_          = true;
+      has_dynamic_functions_ = true;
+    }
+
+    if(worksheet.has_embedded_image())
+    {
+      has_metadata_        = true;
+      has_embedded_images_ = true;
+    }
+  }
+
+  // Set workbook and worksheet VBA codenames if a macro has been added.
+  if(!vba_project_.empty())
+  {
+    if(vba_codename_.empty())
+    {
+      set_vba_name("ThisWorkbook");
+    }
+
+    for(auto& worksheet: worksheets_)
+    {
+      if(worksheet.get_vba_name().empty())
+      {
+        worksheet.set_vba_name(std::format("Sheet{}", worksheet.get_sheet_index() + 1));
+      }
+    }
+  }
+
+  // Prepare the element to package.
+  prepare_vml();
+  prepare_defined_names();
+  prepare_drawings();
+  add_chart_cache_data();
+  prepare_tables();
+
+  build_xml_file(filename);
 }
 
 void workbook_t::set_properties(const doc_properties_t& properties)

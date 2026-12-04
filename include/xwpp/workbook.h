@@ -746,6 +746,7 @@ private:
   void prepare_workbook();
 
   // Functions to write XML content.
+  void build_xml_file(const std::filesystem::path& filename);
   [[nodiscard]] std::string write_file_version() const;
   [[nodiscard]] std::string write_file_sharing() const;
   [[nodiscard]] std::string write_workbook_pr() const;
