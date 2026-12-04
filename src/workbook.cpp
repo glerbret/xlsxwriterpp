@@ -1740,7 +1740,7 @@ std::string workbook_t::write_app_file() const
 void workbook_t::build_xml_file(const std::filesystem::path& filename)
 {
   // Create a packager object to assemble sub-elements into a zip file.
-  packager_t pkg(filename);
+  packager_t pkg(filename, use_zip64_);
 
   pkg.add_buffer_to_zip(write_content_types_file(), "[Content_Types].xml");
   pkg.add_buffer_to_zip(write_root_rels_file(), "_rels/.rels");
