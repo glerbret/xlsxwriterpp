@@ -746,7 +746,6 @@ private:
   void prepare_workbook();
 
   // Functions to write XML content.
-  void build_xml_file(const std::filesystem::path& filename);
   [[nodiscard]] std::string write_file_version() const;
   [[nodiscard]] std::string write_file_sharing() const;
   [[nodiscard]] std::string write_workbook_pr() const;
@@ -755,7 +754,6 @@ private:
   [[nodiscard]] std::string write_sheets() const;
   [[nodiscard]] static std::string write_defined_name(const defined_name_t& defined_name);
   [[nodiscard]] std::string write_defined_names() const;
-  // TODO
   [[nodiscard]] size_t get_drawing_count() const;
   [[nodiscard]] size_t get_table_count() const;
   [[nodiscard]] std::string write_content_types_file() const;
@@ -766,6 +764,7 @@ private:
   [[nodiscard]] std::string write_chartsheet_rels_file(const chartsheet_t& chartsheet) const;
   [[nodiscard]] std::string write_drawing_rels_file(const sheet_t* sheet) const;
   [[nodiscard]] std::string write_app_file() const;
+  void build_xml_file(const std::filesystem::path& filename);
 
   static const size_t XWPP_SHEETNAME_MAX{31};
 
