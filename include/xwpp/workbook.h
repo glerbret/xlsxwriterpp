@@ -56,6 +56,8 @@ namespace xwpp
 {
 /// @endcond
 
+class packager_t;
+
 struct defined_name_t
 {
   size_t index{0};
@@ -717,10 +719,6 @@ public:
   [[nodiscard]] std::string assemble_xml_file();
 
 private:
-  // packager_t needs to access to workbook fields to generate the XLSX file.
-  friend class packager_t;
-  friend class rich_value_t;
-
   // Functions to retrieve index of format. Provided to worksheets as callback.
   int32_t get_xf_index(const format_t* format);
   int32_t get_dxf_index(const format_t* format);
@@ -755,6 +753,35 @@ private:
   [[nodiscard]] std::string write_sheets() const;
   [[nodiscard]] static std::string write_defined_name(const defined_name_t& defined_name);
   [[nodiscard]] std::string write_defined_names() const;
+  [[nodiscard]] size_t get_drawing_count() const;
+  [[nodiscard]] size_t get_table_count() const;
+  void write_content_types_file(packager_t& packager) const;
+  void write_root_rels_file(packager_t& packager) const;
+  void write_workbook_rels_file(packager_t& packager) const;
+  void write_worksheets_file(packager_t& packager);
+  void write_chartsheets_file(packager_t& packager);
+  void write_workbook_file(packager_t& packager);
+  void write_chart_file(packager_t& packager) const;
+  void write_drawing_file(packager_t& packager) const;
+  void write_vml_drawing_file(packager_t& packager) const;
+  void write_comment_file(packager_t& packager) const;
+  void write_table_file(packager_t& packager) const;
+  void write_shared_string_file(packager_t& packager) const;
+  void write_custom_properties_file(packager_t& packager) const;
+  static void write_theme_file(packager_t& packager);
+  void write_style_file(packager_t& packager) const;
+  void write_worksheet_rels_file(packager_t& packager) const;
+  void write_chartsheet_rels_file(packager_t& packager) const;
+  void write_drawing_rels_file(packager_t& packager) const;
+  void write_image_file(packager_t& packager) const;
+  void write_vba_file(packager_t& packager) const;
+  void write_vba_signature_file(packager_t& packager) const;
+  void write_core_file(packager_t& packager) const;
+  void write_metadata_file(packager_t& packager) const;
+  [[nodiscard]] std::vector<object_properties_t> build_object_props_list() const;
+  void write_rich_value_file(packager_t& packager) const;
+  void write_app_file(packager_t& packager) const;
+  void build_xml_file(const std::filesystem::path& filename);
 
   static const size_t XWPP_SHEETNAME_MAX{31};
 

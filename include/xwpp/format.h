@@ -289,6 +289,13 @@ enum class format_borders_t
   SLANT_DASH_DOT
 };
 
+[[nodiscard]] std::string write_font_size(double font_size);
+[[nodiscard]] std::string write_font_color_indexed(uint8_t index);
+[[nodiscard]] std::string write_font_color_rgb(color_t rgb);
+[[nodiscard]] std::string write_font_name(const std::string& font_name, bool is_rich_string);
+[[nodiscard]] std::string write_font_family(uint8_t font_family);
+[[nodiscard]] std::string write_default_fill(const std::string& pattern);
+
 /**
  * @brief Representation of the formatting properties of an Excel format.
  *
@@ -314,12 +321,32 @@ public:
   [[nodiscard]] int32_t get_xf_index() const;
   [[nodiscard]] int32_t get_dxf_index() const;
 
+  [[nodiscard]] std::string write_font(bool is_dxf, bool is_rich_string, bool& has_hyperlink,
+                                       int32_t& hyperlink_font_id) const;
+  [[nodiscard]] std::string write_font(bool is_dxf, bool is_rich_string) const;
+  [[nodiscard]] std::string write_rich_font() const;
+  [[nodiscard]] std::string write_border(bool is_dxf) const;
+  [[nodiscard]] std::string write_alignment() const;
+  [[nodiscard]] std::string write_protection() const;
+  [[nodiscard]] std::string write_xf() const;
+  [[nodiscard]] std::string write_fill(bool is_dxf) const;
+  [[nodiscard]] bool apply_alignment() const;
+  [[nodiscard]] bool has_alignment() const;
+  [[nodiscard]] uint16_t get_num_format_index() const;
+  [[nodiscard]] const std::string& get_num_format() const;
+  [[nodiscard]] bool has_font() const;
+  [[nodiscard]] bool has_fill() const;
+  [[nodiscard]] bool has_border() const;
+  [[nodiscard]] bool is_font_only() const;
+  [[nodiscard]] bool has_dxf_font() const;
+  [[nodiscard]] bool has_dxf_fill() const;
+  [[nodiscard]] bool has_dxf_border() const;
+
   static const int32_t PROPERTY_UNSET{-1};
   static const std::string DEFAULT_FONT_NAME;
 
 private:
   friend class workbook_t;
-  friend class style_t;
   friend class format_builder_t;
 
   format_t() = default;

@@ -8,10 +8,10 @@
 
 #include "xwpp/styles.h"
 
+#include "xwpp/format.h"
 #include "xwpp/utility.h"
 #include "xwpp/xmlwriter.h"
 
-#include <cassert>
 #include <format>
 #include <string>
 
@@ -98,201 +98,6 @@ namespace
   return xml_empty_tag("numFmt", attributes);
 }
 
-[[nodiscard]] std::string write_font_condense()
-{
-  return xml_empty_tag("condense", attributes_t{"val", "0"});
-}
-
-[[nodiscard]] std::string write_font_extend()
-{
-  return xml_empty_tag("extend", attributes_t{"val", "0"});
-}
-
-[[nodiscard]] std::string write_font_underline(format_underlines_t underline)
-{
-  switch(underline)
-  {
-    case format_underlines_t::SINGLE:
-      return xml_empty_tag("u");
-
-    case format_underlines_t::DOUBLE:
-      return xml_empty_tag("u", attributes_t{"val", "double"});
-
-    case format_underlines_t::SINGLE_ACCOUNTING:
-      return xml_empty_tag("u", attributes_t{"val", "singleAccounting"});
-
-    case format_underlines_t::DOUBLE_ACCOUNTING:
-      return xml_empty_tag("u", attributes_t{"val", "doubleAccounting"});
-
-    case format_underlines_t::NONE:
-      return "";
-  }
-
-  return "";
-}
-
-[[nodiscard]] std::string write_font_vert_align(const std::string& align)
-{
-  return xml_empty_tag("vertAlign", attributes_t{"val", align});
-}
-
-[[nodiscard]] std::string write_font_size(double font_size)
-{
-  return xml_empty_tag("sz", attributes_t{"val", font_size});
-}
-
-[[nodiscard]] std::string write_font_color_theme(uint8_t theme)
-{
-  return xml_empty_tag("color", attributes_t{"theme", theme});
-}
-
-[[nodiscard]] std::string write_font_color_indexed(uint8_t index)
-{
-  return xml_empty_tag("color", attributes_t{"indexed", index});
-}
-
-[[nodiscard]] std::string write_font_color_rgb(color_t rgb)
-{
-  return xml_empty_tag("color", attributes_t{"rgb", rgb});
-}
-
-[[nodiscard]] std::string write_font_name(const std::string& font_name, bool is_rich_string)
-{
-  attributes_t attributes;
-
-  if(!font_name.empty())
-  {
-    attributes.add_attribute("val", font_name);
-  }
-  else
-  {
-    attributes.add_attribute("val", format_t::DEFAULT_FONT_NAME);
-  }
-
-  if(is_rich_string)
-  {
-    return xml_empty_tag("rFont", attributes);
-  }
-  else
-  {
-    return xml_empty_tag("name", attributes);
-  }
-}
-
-[[nodiscard]] std::string write_font_family(uint8_t font_family)
-{
-  return xml_empty_tag("family", attributes_t{"val", font_family});
-}
-
-[[nodiscard]] std::string write_font_charset(uint8_t font_charset)
-{
-  return xml_empty_tag("charset", attributes_t{"val", font_charset});
-}
-
-[[nodiscard]] std::string write_font_scheme(const std::string& font_scheme)
-{
-  attributes_t attributes;
-  if(!font_scheme.empty())
-  {
-    attributes.add_attribute("val", font_scheme);
-  }
-  else
-  {
-    attributes.add_attribute("val", "minor");
-  }
-
-  return xml_empty_tag("scheme", attributes);
-}
-
-[[nodiscard]] std::string write_default_fill(const std::string& pattern)
-{
-  std::string xml_data = xml_start_tag("fill");
-  xml_data += xml_empty_tag("patternFill", attributes_t{"patternType", pattern});
-  xml_data += xml_end_tag("fill");
-
-  return xml_data;
-}
-
-[[nodiscard]] std::string convert_format_borders_style(format_borders_t style)
-{
-  switch(style)
-  {
-    case format_borders_t::THIN:
-      return "thin";
-
-    case format_borders_t::MEDIUM:
-      return "medium";
-
-    case format_borders_t::DASHED:
-      return "dashed";
-
-    case format_borders_t::DOTTED:
-      return "dotted";
-
-    case format_borders_t::THICK:
-      return "thick";
-
-    case format_borders_t::DOUBLE:
-      return "double";
-
-    case format_borders_t::HAIR:
-      return "hair";
-
-    case format_borders_t::MEDIUM_DASHED:
-      return "mediumDashed";
-
-    case format_borders_t::DASH_DOT:
-      return "dashDot";
-
-    case format_borders_t::MEDIUM_DASH_DOT:
-      return "mediumDashDot";
-
-    case format_borders_t::DASH_DOT_DOT:
-      return "dashDotDot";
-
-    case format_borders_t::MEDIUM_DASH_DOT_DOT:
-      return "mediumDashDotDot";
-
-    case format_borders_t::SLANT_DASH_DOT:
-      return "slantDashDot";
-
-    case format_borders_t::NONE:
-      return "none";
-  }
-
-  return "none";
-}
-
-[[nodiscard]] std::string write_border_color(color_t color)
-{
-  attributes_t attributes;
-
-  if(color)
-  {
-    attributes.add_attribute("rgb", color, true);
-  }
-  else
-  {
-    attributes.add_attribute("auto", "1");
-  }
-
-  return xml_empty_tag("color", attributes);
-}
-
-[[nodiscard]] std::string write_sub_border(const std::string& type, format_borders_t style, color_t color)
-{
-  if(style == format_borders_t::NONE)
-  {
-    return xml_empty_tag(type);
-  }
-
-  std::string xml_data = xml_start_tag(type, attributes_t{"style", convert_format_borders_style(style)});
-  xml_data += write_border_color(color);
-  xml_data += xml_end_tag(type);
-
-  return xml_data;
-}
-
 [[nodiscard]] std::string write_cell_style(const std::string& name, uint8_t xf_id, uint8_t builtin_id)
 {
   return xml_empty_tag("cellStyle", attributes_t{std::make_pair("name"s, name), std::make_pair("xfId"s, xf_id),
@@ -314,28 +119,6 @@ namespace
 [[nodiscard]] std::string write_hyperlink_protection()
 {
   return xml_empty_tag("protection", attributes_t{"locked", "0"});
-}
-
-[[nodiscard]] std::string write_fg_color(color_t color)
-{
-  return xml_empty_tag("fgColor", attributes_t{"rgb", color});
-}
-
-[[nodiscard]] std::string write_bg_color(color_t color, format_patterns_t pattern)
-{
-  if(!color)
-  {
-    if(pattern == format_patterns_t::SOLID || pattern == format_patterns_t::NONE)
-    {
-      return xml_empty_tag("bgColor", attributes_t{"indexed", "64"});
-    }
-  }
-  else
-  {
-    return xml_empty_tag("bgColor", attributes_t{"rgb", color});
-  }
-
-  return "";
 }
 
 [[nodiscard]] std::string write_comment_font()
@@ -375,71 +158,6 @@ namespace
   }
 }
 
-[[nodiscard]] std::string convert_pattern(format_patterns_t pattern)
-{
-  switch(pattern)
-  {
-    case format_patterns_t::NONE:
-      return "none";
-
-    case format_patterns_t::SOLID:
-      return "solid";
-
-    case format_patterns_t::MEDIUM_GRAY:
-      return "mediumGray";
-
-    case format_patterns_t::DARK_GRAY:
-      return "darkGray";
-
-    case format_patterns_t::LIGHT_GRAY:
-      return "lightGray";
-
-    case format_patterns_t::DARK_HORIZONTAL:
-      return "darkHorizontal";
-
-    case format_patterns_t::DARK_VERTICAL:
-      return "darkVertical";
-
-    case format_patterns_t::DARK_DOWN:
-      return "darkDown";
-
-    case format_patterns_t::DARK_UP:
-      return "darkUp";
-
-    case format_patterns_t::DARK_GRID:
-      return "darkGrid";
-
-    case format_patterns_t::DARK_TRELLIS:
-      return "darkTrellis";
-
-    case format_patterns_t::LIGHT_HORIZONTAL:
-      return "lightHorizontal";
-
-    case format_patterns_t::LIGHT_VERTICAL:
-      return "lightVertical";
-
-    case format_patterns_t::LIGHT_DOWN:
-      return "lightDown";
-
-    case format_patterns_t::LIGHT_UP:
-      return "lightUp";
-
-    case format_patterns_t::LIGHT_GRID:
-      return "lightGrid";
-
-    case format_patterns_t::LIGHT_TRELLIS:
-      return "lightTrellis";
-
-    case format_patterns_t::GRAY_125:
-      return "gray125";
-
-    case format_patterns_t::GRAY_0625:
-      return "gray0625";
-  }
-
-  return "";
-}
-
 }
 
 style_t::style_t(uint32_t font_count, uint32_t fill_count, uint32_t border_count, uint32_t num_format_count,
@@ -454,7 +172,7 @@ style_t::style_t(uint32_t font_count, uint32_t fill_count, uint32_t border_count
 {
 }
 
-std::string style_t::assemble_xml_file()
+std::string style_t::assemble_xml_file() const
 {
   std::string xml_data = xml_declaration();
   xml_data += write_style_sheet();
@@ -486,11 +204,6 @@ std::string style_t::write_string_fragment(const std::string& str)
   return xml_data_element("t", str, attributes);
 }
 
-std::string style_t::write_rich_font(const format_t* format)
-{
-  return write_font(format, false, true);
-}
-
 std::string style_t::write_num_fmts() const
 {
   if(num_format_count_ == 0)
@@ -503,19 +216,19 @@ std::string style_t::write_num_fmts() const
   for(uint16_t last_format_index{0}; const auto* format: xf_formats_)
   {
     // Ignore built-in number formats.
-    if(format->num_format_index_ < FIRST_CUSTOM_FORMAT)
+    if(format->get_num_format_index() < FIRST_CUSTOM_FORMAT)
     {
       continue;
     }
 
     // Ignore duplicates which have an already used index.
-    if(format->num_format_index_ <= last_format_index)
+    if(format->get_num_format_index() <= last_format_index)
     {
       continue;
     }
 
-    xml_data += write_num_fmt(format->num_format_index_, format->num_format_);
-    last_format_index = format->num_format_index_;
+    xml_data += write_num_fmt(format->get_num_format_index(), format->get_num_format());
+    last_format_index = format->get_num_format_index();
   }
 
   xml_data += xml_end_tag("numFmts");
@@ -523,122 +236,7 @@ std::string style_t::write_num_fmts() const
   return xml_data;
 }
 
-std::string style_t::write_font(const format_t* format, bool is_dxf, bool is_rich_string)
-{
-  std::string xml_data;
-
-  if(is_rich_string)
-  {
-    xml_data += xml_start_tag("rPr");
-  }
-  else
-  {
-    xml_data += xml_start_tag("font");
-  }
-
-  if(format->font_condense_)
-  {
-    xml_data += write_font_condense();
-  }
-
-  if(format->font_extend_)
-  {
-    xml_data += write_font_extend();
-  }
-
-  if(format->bold_)
-  {
-    xml_data += xml_empty_tag("b");
-  }
-
-  if(format->italic_)
-  {
-    xml_data += xml_empty_tag("i");
-  }
-
-  if(format->font_strikeout_)
-  {
-    xml_data += xml_empty_tag("strike");
-  }
-
-  if(format->underline_ != format_underlines_t::NONE)
-  {
-    xml_data += write_font_underline(format->underline_);
-  }
-
-  if(format->font_script_ == format_scripts_t::SUPERSCRIPT)
-  {
-    xml_data += write_font_vert_align("superscript");
-  }
-
-  if(format->font_script_ == format_scripts_t::SUBSCRIPT)
-  {
-    xml_data += write_font_vert_align("subscript");
-  }
-
-  if(!is_dxf && format->font_size_ > 0.0)
-  {
-    xml_data += write_font_size(format->font_size_);
-  }
-
-  if(format->theme_ != 0)
-  {
-    xml_data += write_font_color_theme(format->theme_);
-  }
-  else if(format->color_indexed_ != 0)
-  {
-    xml_data += write_font_color_indexed(format->color_indexed_);
-  }
-  else if(format->font_color_)
-  {
-    xml_data += write_font_color_rgb(format->font_color_);
-  }
-  else if(!is_dxf)
-  {
-    // Default font theme
-    xml_data += write_font_color_theme(1);
-  }
-
-  if(!is_dxf)
-  {
-    xml_data += write_font_name(format->font_name_, is_rich_string);
-    xml_data += write_font_family(format->font_family_);
-
-    if(format->font_charset_ != 0)
-    {
-      xml_data += write_font_charset(format->font_charset_);
-    }
-
-    // Only write the scheme element for the default font type if it isn't a hyperlink.
-    if((format->font_name_.empty() || format->font_name_ == format_t::DEFAULT_FONT_NAME) && !format->hyperlink_)
-    {
-      xml_data += write_font_scheme(format->font_scheme_);
-    }
-  }
-
-  if(format->hyperlink_)
-  {
-    has_hyperlink_ = true;
-
-    if(hyperlink_font_id_ == 0)
-    {
-      hyperlink_font_id_ = format->font_index_;
-    }
-  }
-
-  if(is_rich_string)
-  {
-    xml_data += xml_end_tag("rPr");
-  }
-  else
-  {
-    xml_data += xml_end_tag("font");
-  }
-
-  return xml_data;
-}
-
-std::string style_t::write_fonts()
+std::string style_t::write_fonts() const
 {
   uint32_t count{font_count_};
   if(has_comments_)
@@ -650,9 +248,9 @@ std::string style_t::write_fonts()
 
   for(const auto* format: xf_formats_)
   {
-    if(format->has_font_)
+    if(format->has_font())
     {
-      xml_data += write_font(format, false, false);
+      xml_data += format->write_font(false, false, has_hyperlink_, hyperlink_font_id_);
     }
   }
 
@@ -676,62 +274,13 @@ std::string style_t::write_fills() const
 
   for(const auto* format: xf_formats_)
   {
-    if(format->has_fill_)
+    if(format->has_fill())
     {
-      xml_data += write_fill(format, false);
+      xml_data += format->write_fill(false);
     }
   }
 
   xml_data += xml_end_tag("fills");
-
-  return xml_data;
-}
-
-std::string style_t::write_border(const format_t* format, bool is_dxf)
-{
-  attributes_t attributes;
-
-  // Add attributes for diagonal borders.
-  if(format->diag_type_ == format_diagonal_types_t::BORDER_UP)
-  {
-    attributes.add_attribute("diagonalUp", "1");
-  }
-  else if(format->diag_type_ == format_diagonal_types_t::BORDER_DOWN)
-  {
-    attributes.add_attribute("diagonalDown", "1");
-  }
-  else if(format->diag_type_ == format_diagonal_types_t::BORDER_UP_DOWN)
-  {
-    attributes.add_attribute("diagonalUp", "1");
-    attributes.add_attribute("diagonalDown", "1");
-  }
-
-  // Ensure that a default diag border is set if the diag type is set.
-  format_borders_t diag_border{format->diag_border_};
-  if(format->diag_type_ != format_diagonal_types_t::NONE && diag_border == format_borders_t::NONE)
-  {
-    diag_border = format_borders_t::THIN;
-  }
-
-  std::string xml_data = xml_start_tag("border", attributes);
-  xml_data += write_sub_border("left", format->left_, format->left_color_);
-  xml_data += write_sub_border("right", format->right_, format->right_color_);
-  xml_data += write_sub_border("top", format->top_, format->top_color_);
-  xml_data += write_sub_border("bottom", format->bottom_, format->bottom_color_);
-
-  if(is_dxf)
-  {
-    xml_data += write_sub_border("vertical", format_borders_t::NONE, color_t{});
-    xml_data += write_sub_border("horizontal", format_borders_t::NONE, color_t{});
-  }
-
-  // Conditional DXF formats don't allow diagonal borders.
-  if(!is_dxf)
-  {
-    xml_data += write_sub_border("diagonal", diag_border, format->diag_color_);
-  }
-
-  xml_data += xml_end_tag("border");
 
   return xml_data;
 }
@@ -742,9 +291,9 @@ std::string style_t::write_borders() const
 
   for(const auto* format: xf_formats_)
   {
-    if(format->has_border_)
+    if(format->has_border())
     {
-      xml_data += write_border(format, false);
+      xml_data += format->write_border(false);
     }
   }
 
@@ -784,7 +333,7 @@ std::string style_t::write_cell_xfs() const
   size_t count{xf_formats_.size()};
   // If the last format is "font_only" it is for the comment font and
   // shouldn't be counted.
-  if(xf_formats_.back()->font_only_)
+  if(xf_formats_.back()->is_font_only())
   {
     count--;
   }
@@ -792,9 +341,9 @@ std::string style_t::write_cell_xfs() const
   std::string xml_data = xml_start_tag("cellXfs", attributes_t{"count", count});
   for(const auto* format: xf_formats_)
   {
-    if(!format->font_only_)
+    if(!format->is_font_only())
     {
-      xml_data += write_xf(format);
+      xml_data += format->write_xf();
     }
   }
   xml_data += xml_end_tag("cellXfs");
@@ -828,248 +377,7 @@ std::string style_t::write_cell_styles() const
   return xml_data;
 }
 
-bool style_t::apply_alignment(const format_t* format)
-{
-  return format->text_h_align_ != format_horizontal_alignments_t::NONE ||
-         format->text_v_align_ != format_vertical_alignments_t::NONE || format->indent_ != 0 ||
-         format->rotation_ != 0 || format->text_wrap_ || format->shrink_;
-}
-
-bool style_t::has_alignment(const format_t* format)
-{
-  return format->text_h_align_ != format_horizontal_alignments_t::NONE ||
-         (format->text_v_align_ != format_vertical_alignments_t::NONE &&
-          format->text_v_align_ != format_vertical_alignments_t::BOTTOM) ||
-         format->indent_ != 0 || format->rotation_ != 0 || format->text_wrap_ || format->shrink_;
-}
-
-std::string style_t::write_alignment(const format_t* format)
-{
-  attributes_t attributes;
-  format_horizontal_alignments_t text_h_align{format->text_h_align_};
-  bool shrink{format->shrink_};
-  bool just_distrib{format->just_distrib_};
-
-  // Indent is only allowed for some alignment properties.
-  // If it is defined for any other alignment or no alignment has been
-  // set then default to left alignment.
-  if(format->indent_ != 0 && text_h_align != format_horizontal_alignments_t::LEFT &&
-     text_h_align != format_horizontal_alignments_t::RIGHT &&
-     text_h_align != format_horizontal_alignments_t::DISTRIBUTED &&
-     format->text_v_align_ != format_vertical_alignments_t::TOP &&
-     format->text_v_align_ != format_vertical_alignments_t::BOTTOM &&
-     format->text_v_align_ != format_vertical_alignments_t::DISTRIBUTED)
-  {
-    text_h_align = format_horizontal_alignments_t::LEFT;
-  }
-
-  // Check for properties that are mutually exclusive.
-  if(format->text_wrap_)
-  {
-    shrink = false;
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::FILL)
-  {
-    shrink = false;
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::JUSTIFY)
-  {
-    shrink = false;
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::DISTRIBUTED)
-  {
-    shrink = false;
-  }
-
-  if(text_h_align != format_horizontal_alignments_t::DISTRIBUTED)
-  {
-    just_distrib = false;
-  }
-
-  if(format->indent_ != 0)
-  {
-    just_distrib = false;
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::LEFT)
-  {
-    attributes.add_attribute("horizontal", "left");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::CENTER)
-  {
-    attributes.add_attribute("horizontal", "center");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::RIGHT)
-  {
-    attributes.add_attribute("horizontal", "right");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::FILL)
-  {
-    attributes.add_attribute("horizontal", "fill");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::JUSTIFY)
-  {
-    attributes.add_attribute("horizontal", "justify");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::CENTER_ACROSS)
-  {
-    attributes.add_attribute("horizontal", "centerContinuous");
-  }
-
-  if(text_h_align == format_horizontal_alignments_t::DISTRIBUTED)
-  {
-    attributes.add_attribute("horizontal", "distributed");
-  }
-
-  if(just_distrib)
-  {
-    attributes.add_attribute("justifyLastLine", "1");
-  }
-
-  if(format->text_v_align_ == format_vertical_alignments_t::TOP)
-  {
-    attributes.add_attribute("vertical", "top");
-  }
-
-  if(format->text_v_align_ == format_vertical_alignments_t::CENTER)
-  {
-    attributes.add_attribute("vertical", "center");
-  }
-
-  if(format->text_v_align_ == format_vertical_alignments_t::JUSTIFY)
-  {
-    attributes.add_attribute("vertical", "justify");
-  }
-
-  if(format->text_v_align_ == format_vertical_alignments_t::DISTRIBUTED)
-  {
-    attributes.add_attribute("vertical", "distributed");
-  }
-
-  // Map rotation to Excel values.
-  if(format->rotation_ != 0)
-  {
-    attributes.add_attribute("textRotation", format->rotation_);
-  }
-
-  if(format->indent_ != 0)
-  {
-    attributes.add_attribute("indent", format->indent_);
-  }
-
-  if(format->text_wrap_)
-  {
-    attributes.add_attribute("wrapText", "1");
-  }
-
-  if(shrink)
-  {
-    attributes.add_attribute("shrinkToFit", "1");
-  }
-
-  if(!attributes.empty())
-  {
-    return xml_empty_tag("alignment", attributes);
-  }
-  else
-  {
-    return "";
-  }
-}
-
-std::string style_t::write_protection(const format_t* format)
-{
-  attributes_t attributes;
-  if(!format->locked_)
-  {
-    attributes.add_attribute("locked", "0");
-  }
-
-  if(format->hidden_)
-  {
-    attributes.add_attribute("hidden", "1");
-  }
-
-  return xml_empty_tag("protection", attributes);
-}
-
-std::string style_t::write_xf(const format_t* format)
-{
-  const bool has_protection = !format->locked_ || format->hidden_;
-
-  attributes_t attributes{std::make_pair("numFmtId"s, format->num_format_index_),
-                          std::make_pair("fontId"s, format->font_index_),
-                          std::make_pair("fillId"s, format->fill_index_),
-                          std::make_pair("borderId"s, format->border_index_), std::make_pair("xfId"s, format->xf_id_)};
-
-  if(format->quote_prefix_)
-  {
-    attributes.add_attribute("quotePrefix", "1");
-  }
-
-  if(format->num_format_index_ > 0)
-  {
-    attributes.add_attribute("applyNumberFormat", "1");
-  }
-
-  if(format->font_index_ > 0 && !format->hyperlink_)
-  {
-    attributes.add_attribute("applyFont", "1");
-  }
-
-  if(format->fill_index_ > 0)
-  {
-    attributes.add_attribute("applyFill", "1");
-  }
-
-  if(format->border_index_ > 0)
-  {
-    attributes.add_attribute("applyBorder", "1");
-  }
-
-  if(apply_alignment(format) || format->hyperlink_)
-  {
-    attributes.add_attribute("applyAlignment", "1");
-  }
-
-  if(has_protection || format->hyperlink_)
-  {
-    attributes.add_attribute("applyProtection", "1");
-  }
-
-  if(has_alignment(format) || has_protection)
-  {
-    std::string xml_data = xml_start_tag("xf", attributes);
-
-    if(has_alignment(format))
-    {
-      xml_data += write_alignment(format);
-    }
-
-    if(has_protection)
-    {
-      xml_data += write_protection(format);
-    }
-
-    xml_data += xml_end_tag("xf");
-
-    return xml_data;
-  }
-  else
-  {
-    return xml_empty_tag("xf", attributes);
-  }
-}
-
-std::string style_t::write_dxfs()
+std::string style_t::write_dxfs() const
 {
   attributes_t attributes;
   attributes.add_attribute("count", dxf_formats_.size());
@@ -1081,24 +389,24 @@ std::string style_t::write_dxfs()
     for(const auto* format: dxf_formats_)
     {
       xml_data += xml_start_tag("dxf");
-      if(format->has_dxf_font_)
+      if(format->has_dxf_font())
       {
-        xml_data += write_font(format, true, false);
+        xml_data += format->write_font(true, false, has_hyperlink_, hyperlink_font_id_);
       }
 
-      if(format->num_format_index_ != 0)
+      if(format->get_num_format_index() != 0)
       {
-        xml_data += write_num_fmt(format->num_format_index_, format->num_format_);
+        xml_data += write_num_fmt(format->get_num_format_index(), format->get_num_format());
       }
 
-      if(format->has_dxf_fill_)
+      if(format->has_dxf_fill())
       {
-        xml_data += write_fill(format, true);
+        xml_data += format->write_fill(true);
       }
 
-      if(format->has_dxf_border_)
+      if(format->has_dxf_border())
       {
-        xml_data += write_border(format, true);
+        xml_data += format->write_border(true);
       }
 
       xml_data += xml_end_tag("dxf");
@@ -1111,49 +419,6 @@ std::string style_t::write_dxfs()
   {
     return xml_empty_tag("dxfs", attributes);
   }
-}
-
-std::string style_t::write_fill(const format_t* format, bool is_dxf)
-{
-  attributes_t attributes;
-  const format_patterns_t pattern{format->pattern_};
-  color_t bg_color{format->bg_color_};
-  color_t fg_color{format->fg_color_};
-
-  if(is_dxf)
-  {
-    bg_color = format->dxf_bg_color_;
-    fg_color = format->dxf_fg_color_;
-  }
-
-  // Special handling for pattern only case.
-  if(!bg_color && !fg_color && pattern != format_patterns_t::NONE)
-  {
-    return write_default_fill(convert_pattern(pattern));
-  }
-
-  std::string xml_data = xml_start_tag("fill");
-
-  // None/Solid patterns are handled differently for dxf formats.
-  if(pattern != format_patterns_t::NONE &&
-     (!is_dxf || static_cast<uint32_t>(pattern) > static_cast<uint32_t>(format_patterns_t::SOLID)))
-  {
-    attributes.add_attribute("patternType", convert_pattern(pattern));
-  }
-
-  xml_data += xml_start_tag("patternFill", attributes);
-
-  if(fg_color)
-  {
-    xml_data += write_fg_color(fg_color);
-  }
-
-  xml_data += write_bg_color(bg_color, pattern);
-
-  xml_data += xml_end_tag("patternFill");
-  xml_data += xml_end_tag("fill");
-
-  return xml_data;
 }
 
 }
