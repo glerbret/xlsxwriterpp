@@ -9,6 +9,7 @@
 #include "xwpp/chartsheet.h"
 
 #include "xwpp/exception.h"
+#include "xwpp/relationships.h"
 #include "xwpp/utility.h"
 #include "xwpp/worksheet.h"
 #include "xwpp/xmlwriter.h"
@@ -132,6 +133,21 @@ void chartsheet_t::protect()
   xml_data += xml_end_tag("chartsheet");
 
   return xml_data;
+}
+
+std::string chartsheet_t::write_chartsheet_rels_file() const
+{
+  if(!get_external_drawing_links().empty())
+  {
+    relationships_t relationships;
+    for(const auto& [type, target, target_mode]: get_external_drawing_links())
+    {
+      relationships.add_worksheet(type, target, target_mode);
+    }
+    return relationships.assemble_xml_file();
+  }
+
+  return {};
 }
 
 std::string chartsheet_t::write_chartsheet()

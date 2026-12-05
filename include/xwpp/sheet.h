@@ -29,7 +29,6 @@
 #include "xwpp/shared_strings.h"
 
 #include <array>
-#include <cstddef>
 #include <list>
 #include <map>
 #include <optional>
@@ -995,7 +994,7 @@ public:
 
   void set_dpi(uint16_t horizontal_dpi, uint16_t vertical_dpi);
 
-  // Retrieve function used by workbook and packager.
+  // Retrieve function used by workbook.
   [[nodiscard]] const std::string& get_sheet_name() const;
   [[nodiscard]] size_t get_sheet_index() const;
   [[nodiscard]] bool is_chartsheet() const;
@@ -1005,6 +1004,11 @@ public:
   [[nodiscard]] virtual bool has_embedded_image() const;
   [[nodiscard]] virtual std::vector<object_properties_t>& get_embedded_image_properties();
   [[nodiscard]] virtual const std::vector<object_properties_t>& get_embedded_image_properties() const;
+
+  // Function used by workbook for packaging.
+  [[nodiscard]] std::string write_drawing_file() const;
+  [[nodiscard]] std::string write_vml_drawing_rels_file() const;
+  [[nodiscard]] std::string write_drawing_rels_file() const;
 
   // Copy/move constructor and assignment operator are `deleted` so
   // reference return by `add_worksheet()`/`add_chartsheet()` cannot by
@@ -1047,6 +1051,8 @@ protected:
   [[nodiscard]] bool has_header_vml() const;
   [[nodiscard]] virtual size_t get_table_count() const;
   [[nodiscard]] uint16_t rel_count_next_value();
+  [[nodiscard]] std::vector<vml_obj_t> get_header_image_objs() const;
+  [[nodiscard]] std::vector<std::tuple<std::string, std::string, std::string>> get_external_drawing_links() const;
 
   // Functions to generate XML.
   [[nodiscard]] std::string write_tab_color() const;
@@ -1062,12 +1068,11 @@ protected:
   [[nodiscard]] std::string write_drawings();
 
 private:
-  friend class packager_t;
   friend class workbook_t;
 
   static void set_header_footer(const std::string& str, const std::optional<header_footer_options_t>& options);
 
-  // Preparation functions called by workbook and/or packager.
+  // Preparation functions called by workbook for packaging.
   void virtual set_error_cell(const object_properties_t& object_props, uint32_t ref_id)     = 0;
   void virtual prepare_background(uint32_t image_ref_id, object_properties_t& object_props) = 0;
   [[nodiscard]] uint32_t find_drawing_rel_index(const std::string& target);

@@ -69,8 +69,6 @@ public:
 
 private:
   friend class sheet_t;
-  friend class chartsheet_t;
-  friend class worksheet_t;
 
   [[nodiscard]] std::string write_absolute_anchor(uint32_t frame_index) const;
   [[nodiscard]] std::string write_two_cell_anchor(uint32_t index, const drawing_object_t& drawing_object) const;

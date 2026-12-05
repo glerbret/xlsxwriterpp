@@ -24,14 +24,14 @@ public:
   style_t(uint32_t font_count, uint32_t fill_count, uint32_t border_count, uint32_t num_format_count, bool has_comments,
           const std::vector<format_t*>& xf_formats, const std::vector<format_t*>& dxf_formats);
 
-  [[nodiscard]] std::string assemble_xml_file();
+  [[nodiscard]] std::string assemble_xml_file() const;
   [[nodiscard]] static std::string write_string_fragment(const std::string& str);
-  [[nodiscard]] std::string write_rich_font(const format_t* format);
+  [[nodiscard]] std::string write_rich_font(const format_t* format) const;
 
 private:
   [[nodiscard]] std::string write_num_fmts() const;
-  [[nodiscard]] std::string write_font(const format_t* format, bool is_dxf, bool is_rich_string);
-  [[nodiscard]] std::string write_fonts();
+  [[nodiscard]] std::string write_font(const format_t* format, bool is_dxf, bool is_rich_string) const;
+  [[nodiscard]] std::string write_fonts() const;
   [[nodiscard]] std::string write_fills() const;
   [[nodiscard]] static std::string write_border(const format_t* format, bool is_dxf);
   [[nodiscard]] std::string write_borders() const;
@@ -43,7 +43,7 @@ private:
   [[nodiscard]] static std::string write_alignment(const format_t* format);
   [[nodiscard]] static std::string write_protection(const format_t* format);
   [[nodiscard]] static std::string write_xf(const format_t* format);
-  [[nodiscard]] std::string write_dxfs();
+  [[nodiscard]] std::string write_dxfs() const;
   [[nodiscard]] static std::string write_fill(const format_t* format, bool is_dxf);
 
   uint32_t font_count_{0};
@@ -52,8 +52,8 @@ private:
   uint32_t fill_count_{0};
   std::vector<format_t*> xf_formats_;
   std::vector<format_t*> dxf_formats_;
-  bool has_hyperlink_{false};
-  int32_t hyperlink_font_id_{0};
+  mutable bool has_hyperlink_{false};
+  mutable int32_t hyperlink_font_id_{0};
   bool has_comments_{false};
 };
 

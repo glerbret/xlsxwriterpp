@@ -717,10 +717,6 @@ public:
   [[nodiscard]] std::string assemble_xml_file();
 
 private:
-  // packager_t needs to access to workbook fields to generate the XLSX file.
-  friend class packager_t;
-  friend class rich_value_t;
-
   // Functions to retrieve index of format. Provided to worksheets as callback.
   int32_t get_xf_index(const format_t* format);
   int32_t get_dxf_index(const format_t* format);
@@ -755,6 +751,13 @@ private:
   [[nodiscard]] std::string write_sheets() const;
   [[nodiscard]] static std::string write_defined_name(const defined_name_t& defined_name);
   [[nodiscard]] std::string write_defined_names() const;
+  [[nodiscard]] size_t get_drawing_count() const;
+  [[nodiscard]] size_t get_table_count() const;
+  [[nodiscard]] std::string write_content_types_file() const;
+  [[nodiscard]] std::string write_root_rels_file() const;
+  [[nodiscard]] std::string write_workbook_rels_file() const;
+  [[nodiscard]] std::string write_app_file() const;
+  void build_xml_file(const std::filesystem::path& filename);
 
   static const size_t XWPP_SHEETNAME_MAX{31};
 

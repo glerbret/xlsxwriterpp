@@ -5266,8 +5266,12 @@ public:
    */
   void set_start_page(uint16_t start_page);
 
-  // Used by packager.
+  // Used by workbook for packaging.
   [[nodiscard]] std::string assemble_xml_file();
+  [[nodiscard]] std::string write_vml_file() const;
+  [[nodiscard]] std::string write_header_vml_file() const;
+  [[nodiscard]] std::string write_comment_file() const;
+  [[nodiscard]] std::string write_worksheet_rels_file() const;
 
   // Getter.
   [[nodiscard]] bool has_background_image() const override;
@@ -5281,10 +5285,7 @@ public:
   static const col_num_t COL_META_MAX;
 
 private:
-  friend class packager_t;
   friend class workbook_t;
-  friend class rich_value_t;
-  friend class chartsheet_t;
 
   // Insertion functions.
   void insert_cell(row_num_t row_num, col_num_t col_num, const cell_t& cell);
@@ -5347,7 +5348,7 @@ private:
   [[nodiscard]] std::string write_legacy_drawing_hf();
   [[nodiscard]] std::string write_picture();
   [[nodiscard]] std::string write_table_parts();
-  [[nodiscard]] std::string write_ext_list();
+  [[nodiscard]] std::string write_ext_list() const;
   [[nodiscard]] std::string write_row(const row_t& row, const std::string& spans) const;
   [[nodiscard]] std::string write_row(const row_t& row) const;
   [[nodiscard]] std::string write_rows() const;
@@ -5374,17 +5375,17 @@ private:
   [[nodiscard]] std::string write_cf_rule_data_bar(cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_data_bar(const cond_format_obj_t& cond_format);
   [[nodiscard]] std::string write_data_bar_ext(cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_cf_rule_time_period(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_cf_rule_time_period(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_duplicate(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_average(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_cf_rule_top(const cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_cf_rule_icons(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_cf_rule_icons(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_icon_set(const cond_format_obj_t& cond_format);
-  [[nodiscard]] std::string write_ext_list_data_bars();
-  [[nodiscard]] static std::string write_conditional_formatting_2010(std::vector<cond_format_obj_t>& cond_formats);
-  [[nodiscard]] static std::string write_x14_cf_rule(cond_format_obj_t& cond_format);
+  [[nodiscard]] std::string write_ext_list_data_bars() const;
+  [[nodiscard]] static std::string write_conditional_formatting_2010(const std::vector<cond_format_obj_t>& cond_formats);
+  [[nodiscard]] static std::string write_x14_cf_rule(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_xm_sqref(const cond_format_obj_t& cond_format);
-  [[nodiscard]] static std::string write_x14_data_bar(cond_format_obj_t& cond_format);
+  [[nodiscard]] static std::string write_x14_data_bar(const cond_format_obj_t& cond_format);
   [[nodiscard]] static std::string write_data_validation(const data_val_obj_t& validation);
 
   // Getter for properties
