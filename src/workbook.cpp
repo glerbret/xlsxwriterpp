@@ -1812,15 +1812,17 @@ void workbook_t::build_xml_file(const std::filesystem::path& filename)
   {
     if(const std::string xml_file = worksheet.write_worksheet_rels_file(); !xml_file.empty())
     {
-      pkg.add_buffer_to_zip(xml_file, std::format("xl/worksheets/_rels/sheet{}.xml.rels", index++));
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/worksheets/_rels/sheet{}.xml.rels", index));
     }
+    index++;
   }
   for(size_t index{1}; const auto& chartsheet: chartsheets_)
   {
     if(const std::string xml_file = chartsheet.write_chartsheet_rels_file(); !xml_file.empty())
     {
-      pkg.add_buffer_to_zip(xml_file, std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index++));
+      pkg.add_buffer_to_zip(xml_file, std::format("xl/chartsheets/_rels/sheet{}.xml.rels", index));
     }
+    index++;
   }
   for(size_t index{1}; const auto* sheet: sheets_)
   {
