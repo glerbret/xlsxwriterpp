@@ -1,0 +1,91 @@
+---
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_digit:
+        description: 'Change part for next version'
+        type: choice
+        options:
+          - major
+          - minor
+          - patch
+        required: true
+        default: minor
+
+permissions: {}
+
+env:
+  CHANGELOG_FILE: changelog.txt
+  RELEASE_FILE: release.txt
+
+jobs:
+  Release:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      with:
+        persist-credentials: false
+        fetch-depth: 0
+
+    - name: Install dependencies
+      run: |
+        pip install --upgrade pip
+        pip install --break-system-packages bump-my-version
+
+    - name: Configure GIT
+      run: |
+        git config --local user.email "release_bot@users.noreply.github.com"
+        git config --local user.name "release_bot"
+
+    - name: Tag version
+      run: |
+        bump-my-version bump pre
+        current_version=$(bump-my-version show current_version)
+        current_date="$(date '+%B %d %Y')"
+        sed -i "s/## $current_version/## $current_version $current_date/g" $CHANGELOG_FILE
+        git commit -a -m "Release version $(bump-my-version show current_version)"
+        git tag v$(bump-my-version show current_version)
+
+    - name: Push tag
+      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        branch: ${{ github.ref }}
+        tags: true
+
+    - name: Prepare release
+      id: prepare_release
+      run: |
+        python ./.github/tools/read_changes.py > $RELEASE_FILE
+        echo "tag_name=$(bump-my-version show current_version)" >> $GITHUB_OUTPUT
+
+    - name: Create release
+      uses:  softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  #v3.0.5
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ steps.prepare_release.outputs.tag_name }}
+        body_path: ${{ env.RELEASE_FILE }}
+        draft: false
+        prerelease: false
+
+    - name: Create new version
+      run: |
+        # Clean repo
+        rm $RELEASE_FILE
+        bump-my-version bump ${{ inputs.version_digit }}
+        # Get non-beta related version
+        final_version=$(bump-my-version show --increment pre new_version)
+        sed -i "s/@page changes Changes/@page changes Changes\n\n## $final_version\n\n/g" $CHANGELOG_FILE
+        git commit -a -m "Start version $(bump-my-version show --increment pre new_version)"
+
+    - name: Push new version
+      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        branch: ${{ github.ref }}

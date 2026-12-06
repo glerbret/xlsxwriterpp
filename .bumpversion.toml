@@ -1,0 +1,47 @@
+[tool.bumpversion]
+current_version = "0.3.0-beta"
+parse = """(?x)
+    (?P<major>0|[1-9]\\d*)\\.
+    (?P<minor>0|[1-9]\\d*)\\.
+    (?P<patch>0|[1-9]\\d*)
+    (?:
+        -
+        (?P<pre>[a-zA-Z-]+)
+    )?
+"""
+serialize = [
+    "{major}.{minor}.{patch}-{pre}",
+    "{major}.{minor}.{patch}",
+]
+regex = false
+ignore_missing_version = false
+tag = false
+sign_tags = false
+commit = false
+
+[tool.bumpversion.parts.pre]
+values = ["beta", "final"]
+optional_value = "final"
+
+[[tool.bumpversion.files]]
+filename = "conanfile.py"
+search = "version = \"{current_version}\""
+replace = "version = \"{new_version}\""
+
+[[tool.bumpversion.files]]
+filename = "include/xlsxwriterpp.h"
+search = "#define XWPP_VERSION \"{current_version}\""
+replace = "#define XWPP_VERSION \"{new_version}\""
+
+[[tool.bumpversion.files]]
+filename = "include/xlsxwriterpp.h"
+serialize = ["{major}"]
+search = "#define XWPP_SOVERSION \"{current_version}\""
+replace = "#define XWPP_SOVERSION \"{new_version}\""
+regex = true
+
+[[tool.bumpversion.files]]
+filename = "docs/Doxyfile"
+search = "PROJECT_NUMBER[ ]*= {current_version}"
+replace = "PROJECT_NUMBER = {new_version}"
+regex = true

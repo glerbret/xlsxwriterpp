@@ -8,6 +8,9 @@
 - Use subdirectory in examples.
 - Rework packaging, reduce friendship and add `const`.
 - Add Conan packaging.
+- Add action to generate release.
+
+@warning This version is a 'work in progress' without backward compatibility guarantee.
 
 ## 0.2.0 November 11 2026
 
