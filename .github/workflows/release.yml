@@ -21,7 +21,8 @@ jobs:
 
     - name: Install dependencies
       run: |
-        sudo pip install --break-system-packages bump-my-version
+        pip install --upgrade pip
+        pip install --break-system-packages bump-my-version
 
     - name: Update version
       run: |
