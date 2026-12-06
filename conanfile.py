@@ -5,7 +5,7 @@ from conan.tools.build import check_max_cppstd, check_min_cppstd
 
 class xlsxwriter__Recipe(ConanFile):
     name = "xlsxwriterpp"
-    version = "0.3.0-beta"
+    version = "0.3.0"
     package_type = "library"
 
     # Optional metadata
