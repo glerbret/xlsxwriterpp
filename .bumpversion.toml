@@ -16,6 +16,6 @@ ignore_missing_version = false
 #commit_args = ""
 [[tool.bumpversion.files]]
 filename = "conanfile.py"
-search = "{current_version}.*"
+search = "{current_version}.*$"
 replace = "{new_version}"
 regex = true
