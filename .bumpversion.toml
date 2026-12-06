@@ -19,8 +19,10 @@ ignore_missing_version = false
 filename = "conanfile.py"
 search = "version = {current_version}"
 replace = "version = {new_version}"
+regex = true
 
 [[tool.bumpversion.files]]
 filename = "include/xlsxwriterpp.h"
 search = "#define XWPP_VERSION \"{current_version}\""
 replace = "#define XWPP_VERSION \"{new_version}\""
+regex = true
