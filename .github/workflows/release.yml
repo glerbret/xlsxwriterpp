@@ -1,7 +1,13 @@
 ---
 name: Release
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Version to release'
+        type: string
+        required: true
 permissions: {}
 
 jobs:
@@ -16,3 +22,4 @@ jobs:
     - name: Install dependencies
       run: |
         ls
+        echo ${{ inputs.logLevel }}
