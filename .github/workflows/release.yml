@@ -30,4 +30,4 @@ jobs:
         echo ${{ inputs.version }}
         bump-my-version show current_version
         bump-my-version show --increment minor new_version
-        bump-my-version replace --new-version ${{ inputs.version }} --dry-run
+        bump-my-version replace --new-version ${{ inputs.version }} --dry-run --verbose
