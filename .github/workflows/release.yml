@@ -4,7 +4,7 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
-      environment:
+      version:
         description: 'Version to release'
         type: string
         required: true
@@ -21,5 +21,12 @@ jobs:
 
     - name: Install dependencies
       run: |
+        sudo pip install bump-my-version
+
+    - name: Update version
+      run: |
         ls
-        echo ${{ inputs.logLevel }}
+        echo ${{ inputs.version }}
+        bump-my-version show current_version
+        bump-my-version show --increment minor new_version
+        bump-my-version replace --new-version ${{ inputs.version }} --dry-run
