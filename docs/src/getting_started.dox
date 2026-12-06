@@ -287,6 +287,14 @@ to dynamically link against that you can use the following compilation option:
   cmake .. -DUSE_SYSTEM_MINIZIP=ON
 @endcode
 
+@section gsg_conan Using Conan
+
+Xlsxwriter++ library can be packaging for [Conan](https://conan.io/):
+
+@code
+  conan create . --build=missing
+@endcode
+
 @section gsg_next Next steps
 
 Once you get `Xlsxwriter++` built and working the next sections will show you
