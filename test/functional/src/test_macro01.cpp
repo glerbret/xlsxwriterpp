@@ -11,7 +11,7 @@ int main()
   xwpp::workbook_t workbook;
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
-  workbook.add_vba_project("images/vbaProject01.bin");
+  workbook.add_vba_project("macros.d/vbaProject01.bin");
 
   worksheet.write("A1", 123);
 

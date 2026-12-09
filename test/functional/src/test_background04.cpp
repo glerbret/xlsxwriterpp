@@ -12,8 +12,8 @@ int main()
   xwpp::worksheet_t& worksheet1 = workbook.add_worksheet();
   xwpp::worksheet_t& worksheet2 = workbook.add_worksheet();
 
-  worksheet1.set_background("images/logo.jpg");
-  worksheet2.set_background("images/logo.jpg");
+  worksheet1.set_background("images.d/logo.jpg");
+  worksheet2.set_background("images.d/logo.jpg");
 
   workbook.save("test_background04.xlsx");
 }

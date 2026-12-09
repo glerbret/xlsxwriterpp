@@ -13,7 +13,7 @@ int main()
   xwpp::workbook_t workbook;
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
-  const std::filesystem::path path = std::filesystem::path{"images"} / "logo.jpg";
+  const std::filesystem::path path = std::filesystem::path{"images.d"} / "logo.jpg";
   worksheet.insert_image("E9", path);
 
   workbook.save("test_background01.xlsx");

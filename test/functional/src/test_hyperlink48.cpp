@@ -13,8 +13,8 @@ int main()
 
   const xwpp::image_options_t options{.url = "https://github.com/jmcnamara"};
 
-  worksheet.insert_image("E9", "images/red.png", options);
-  worksheet.insert_image("E13", "images/red.png", options);
+  worksheet.insert_image("E9", "images.d/red.png", options);
+  worksheet.insert_image("E13", "images.d/red.png", options);
 
   workbook.save("test_hyperlink48.xlsx");
 }

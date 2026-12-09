@@ -11,7 +11,7 @@ int main()
   xwpp::workbook_t workbook;
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
-  workbook.add_vba_project("images/vbaProject03.bin");
+  workbook.add_vba_project("macros.d/vbaProject03.bin");
   workbook.set_vba_name("MyWorkbook");
   worksheet.set_vba_name("MySheet1");
 

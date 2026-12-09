@@ -9,6 +9,7 @@
 - Rework packaging, reduce friendship and add `const`.
 - Add Conan packaging.
 - Add action to generate release.
+- Use subdirectory in functional tests.
 
 @warning This version is a 'work in progress' without backward compatibility guarantee.
 

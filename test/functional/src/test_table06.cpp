@@ -26,7 +26,7 @@ int main()
   worksheet.write_comment("H1", "Test1");
   worksheet.write_comment("J1", "Test2");
 
-  worksheet.insert_image("A4", "images/blue.png");
+  worksheet.insert_image("A4", "images.d/blue.png");
 
   workbook.save("test_table06.xlsx");
 }

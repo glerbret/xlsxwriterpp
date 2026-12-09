@@ -12,9 +12,9 @@ int main()
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
   const xwpp::header_footer_options_t header_options{
-    .image_left   = "images/black_72e.png",
-    .image_center = "images/black_150e.png",
-    .image_right  = "images/black_300e.png",
+    .image_left   = "images.d/black_72e.png",
+    .image_center = "images.d/black_150e.png",
+    .image_right  = "images.d/black_300e.png",
   };
 
   worksheet.set_header("&L&G&C&G&R&G", header_options);

@@ -12,8 +12,8 @@ int main()
   xwpp::worksheet_t& worksheet1 = workbook.add_worksheet();
   xwpp::worksheet_t& worksheet2 = workbook.add_worksheet();
 
-  worksheet1.embed_image(0, 0, "images/red.png");
-  worksheet2.embed_image(8, 4, "images/blue.png");
+  worksheet1.embed_image(0, 0, "images.d/red.png");
+  worksheet2.embed_image(8, 4, "images.d/blue.png");
 
   workbook.save("test_embed_image04.xlsx");
 }

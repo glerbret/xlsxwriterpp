@@ -13,7 +13,7 @@ int main()
 
   worksheet.set_column("B:B", 5);
 
-  worksheet.insert_image("E9", "images/red.png");
+  worksheet.insert_image("E9", "images.d/red.png");
 
   workbook.save("test_object_position12.xlsx");
 }

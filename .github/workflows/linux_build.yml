@@ -59,4 +59,4 @@ jobs:
       run: |
         cd build
         for f in test/unit/*; do ./$f; done
-        pytest -v test/functional
+        pytest -v test/functional/pytest

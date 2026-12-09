@@ -13,7 +13,7 @@ int main()
 
   const xwpp::button_options_t options{.caption = "Hello", .macro = "say_hello"};
   worksheet.insert_button("C2", options);
-  workbook.add_vba_project("images/vbaProject02.bin");
+  workbook.add_vba_project("macros.d/vbaProject02.bin");
 
   workbook.save("test_button07.xlsm");
 }

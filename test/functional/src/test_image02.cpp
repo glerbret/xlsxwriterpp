@@ -13,7 +13,7 @@ int main()
 
   const xwpp::image_options_t options{.x_offset = 1, .y_offset = 2};
 
-  worksheet.insert_image("D7", "images/yellow.png", options);
+  worksheet.insert_image("D7", "images.d/yellow.png", options);
 
   workbook.save("test_image02.xlsx");
 }

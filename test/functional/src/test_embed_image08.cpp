@@ -12,7 +12,7 @@ int main()
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
   const xwpp::image_options_t image_options{.description = "Some alt text"};
-  worksheet.embed_image(0, 0, "images/red.png", image_options);
+  worksheet.embed_image(0, 0, "images.d/red.png", image_options);
 
   workbook.save("test_embed_image08.xlsx");
 }

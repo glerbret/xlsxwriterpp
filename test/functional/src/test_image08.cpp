@@ -13,7 +13,7 @@ int main()
 
   const xwpp::image_options_t options{.x_scale = 0.5, .y_scale = 0.5};
 
-  worksheet.insert_image("B3", "images/grey.png", options);
+  worksheet.insert_image("B3", "images.d/grey.png", options);
 
   workbook.save("test_image08.xlsx");
 }

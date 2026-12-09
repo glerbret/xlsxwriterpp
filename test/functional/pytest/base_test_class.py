@@ -30,9 +30,9 @@ class XLSXBaseTest(unittest.TestCase):
 
         # Create the executable command
         if sys.platform == 'win32':
-            command = f"cd test\\functional\\src && {exe_name}.exe"
+            command = f"cd test\\functional && {exe_name}.exe"
         else:
-            command = f"cd test/functional/src && ./{exe_name}"
+            command = f"cd test/functional && ./{exe_name}"
 
         # Run the C++ executable to generate the "got" xlsx file.
         got = os.system(command)
@@ -48,7 +48,7 @@ class XLSXBaseTest(unittest.TestCase):
         if not exp_filename:
             exp_filename = got_filename
 
-        self.got_filename = 'test/functional/src/test_' + got_filename
+        self.got_filename = 'test/functional/test_' + got_filename
         self.exp_filename = 'test/functional/xlsx_files/' + exp_filename
 
         # Do the comparison between the files.
