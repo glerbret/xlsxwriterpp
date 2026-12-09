@@ -24,7 +24,7 @@ class xlsxwriter__Recipe(ConanFile):
     exports_sources = "CMakeLists.txt", "src/*", "include/*", "third_party/*"
 
     # Location of test package
-    test_package_folder = "test/package"
+    test_package_folder = "tests/package"
 
     def config_options(self):
         if self.settings.os == "Windows":

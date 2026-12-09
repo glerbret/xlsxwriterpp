@@ -53,4 +53,4 @@ jobs:
     - name: Test
       run: |
         cd build
-        pytest -v test/functional/pytest
+        pytest -v tests/functional/pytest
