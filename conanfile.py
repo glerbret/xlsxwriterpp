@@ -23,6 +23,9 @@ class xlsxwriter__Recipe(ConanFile):
     # Sources are located in the same place as this recipe, copy them to the recipe
     exports_sources = "CMakeLists.txt", "src/*", "include/*", "third_party/*"
 
+    # Location of test package
+    test_package_folder = "test/package"
+
     def config_options(self):
         if self.settings.os == "Windows":
             self.options.rm_safe("fPIC")
