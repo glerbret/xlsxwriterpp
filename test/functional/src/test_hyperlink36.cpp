@@ -17,7 +17,7 @@ int main()
   worksheet.write("A1", 1);
   worksheet.write("A2", 2);
 
-  worksheet.insert_image("E9", "images/red.png", options);
+  worksheet.insert_image("E9", "images.d/red.png", options);
 
   chart.add_series("=Sheet1!$A$1:$A$2");
 

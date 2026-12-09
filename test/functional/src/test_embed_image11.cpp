@@ -14,7 +14,7 @@ int main()
   worksheet.set_column(0, 0, 11);
   worksheet.set_row(0, 72);
 
-  worksheet.embed_image(0, 0, "images/red.png");
+  worksheet.embed_image(0, 0, "images.d/red.png");
 
   workbook.save("test_embed_image11.xlsx");
 }

@@ -16,10 +16,10 @@ int main()
   const xwpp::image_options_t options3{.url = "https://github.com/baz"};
   const xwpp::image_options_t options4{.url = "https://github.com/boo"};
 
-  worksheet.insert_image("A1", "images/blue.png", options1);
-  worksheet.insert_image("B3", "images/red.jpg", options2);
-  worksheet.insert_image("D5", "images/yellow.jpg", options3);
-  worksheet.insert_image("F9", "images/grey.png", options4);
+  worksheet.insert_image("A1", "images.d/blue.png", options1);
+  worksheet.insert_image("B3", "images.d/red.jpg", options2);
+  worksheet.insert_image("D5", "images.d/yellow.jpg", options3);
+  worksheet.insert_image("F9", "images.d/grey.png", options4);
 
   workbook.save("test_hyperlink35.xlsx");
 }

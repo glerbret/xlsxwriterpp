@@ -14,7 +14,7 @@ int main()
   const xwpp::row_col_options_t col_options{.hidden = true};
   worksheet.set_column("B:B", col_options);
 
-  worksheet.insert_image("E9", "images/red.png");
+  worksheet.insert_image("E9", "images.d/red.png");
 
   workbook.save("test_object_position13.xlsx");
 }

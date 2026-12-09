@@ -38,7 +38,7 @@ int main()
   worksheet.set_row(12, options);
   worksheet.set_column("F:F", options);
 
-  worksheet.insert_image("E12", "images/logo.png");
+  worksheet.insert_image("E12", "images.d/logo.png");
 
   workbook.save("test_set_column08.xlsx");
 }

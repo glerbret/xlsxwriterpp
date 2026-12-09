@@ -11,9 +11,9 @@ int main()
   xwpp::workbook_t workbook;
   xwpp::worksheet_t& worksheet = workbook.add_worksheet();
 
-  worksheet.insert_image("B3", "images/red.jpg");
+  worksheet.insert_image("B3", "images.d/red.jpg");
 
-  const xwpp::header_footer_options_t header_options{.image_left = "images/blue.jpg"};
+  const xwpp::header_footer_options_t header_options{.image_left = "images.d/blue.jpg"};
 
   worksheet.set_header("&L&G", header_options);
 

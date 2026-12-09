@@ -17,7 +17,7 @@ int main()
   worksheet.set_vba_name("Sheet1");
   */
   worksheet.insert_button("C2", options);
-  workbook.add_vba_project("images/vbaProject02.bin");
+  workbook.add_vba_project("macros.d/vbaProject02.bin");
 
   workbook.save("test_button14.xlsm");
 }

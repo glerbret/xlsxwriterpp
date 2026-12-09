@@ -39,7 +39,7 @@ int main()
 
   worksheet.write_blank("F13", bold_italic);
 
-  worksheet.insert_image("E12", "images/logo.png");
+  worksheet.insert_image("E12", "images.d/logo.png");
 
   workbook.save("test_set_column07.xlsx");
 }

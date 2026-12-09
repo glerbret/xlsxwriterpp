@@ -15,7 +15,7 @@ int main()
 
   const xwpp::image_options_t image_options{.cell_format = format};
 
-  worksheet.embed_image(0, 0, "images/red.png", image_options);
+  worksheet.embed_image(0, 0, "images.d/red.png", image_options);
 
   workbook.save("test_embed_image12.xlsx");
 }

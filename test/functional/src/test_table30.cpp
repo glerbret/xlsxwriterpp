@@ -15,7 +15,7 @@ int main()
 
   worksheet.add_table("C3:F13");
 
-  worksheet.set_background("images/logo.jpg");
+  worksheet.set_background("images.d/logo.jpg");
 
   workbook.save("test_table30.xlsx");
 }

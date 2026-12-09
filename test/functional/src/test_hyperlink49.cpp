@@ -15,7 +15,7 @@ int main()
 
   worksheet.write_url("A1", "https://github.com/jmcnamara");
 
-  worksheet.insert_image("E9", "images/red.png", options);
+  worksheet.insert_image("E9", "images.d/red.png", options);
 
   workbook.save("test_hyperlink49.xlsx");
 }

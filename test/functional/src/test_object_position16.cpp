@@ -15,7 +15,7 @@ int main()
   worksheet.set_column("B:B", col_options);
 
   const xwpp::image_options_t image_options{.x_offset = 192};
-  worksheet.insert_image("A9", "images/red.png", image_options);
+  worksheet.insert_image("A9", "images.d/red.png", image_options);
 
   workbook.save("test_object_position16.xlsx");
 }

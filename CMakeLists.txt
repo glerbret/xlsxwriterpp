@@ -322,14 +322,14 @@ if(BUILD_TESTS)
     get_filename_component(basename ${source} NAME_WE)
     add_executable(${basename} ${source})
     target_link_libraries(${basename} ${PROJECT_NAME})
-    set_target_properties(${basename} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:test/functional/src>)
+    set_target_properties(${basename} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:test/functional>)
   endforeach(source)
 
   # Custom target and commands to copy necessary files for testing
   # They use fake files to force copy
   add_custom_target(
     custom_test_target_runs_always ALL
-    DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_xlsx ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_images
+    DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_xlsx ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_images ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_macros
   )
 
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_xlsx PROPERTIES SYMBOLIC 1)
@@ -343,16 +343,22 @@ if(BUILD_TESTS)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_images
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-            ${CMAKE_SOURCE_DIR}/test/functional/src/images
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/src/images)
+            ${CMAKE_SOURCE_DIR}/test/functional/images.d
+            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/images.d)
 
-  file(GLOB PYTHON_TEST_SRC ${CMAKE_SOURCE_DIR}/test/functional/*.py)
+  set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_macros PROPERTIES SYMBOLIC 1)
+  add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_macros
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/test/functional/macros.d
+            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/macros.d)
+
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py PROPERTIES SYMBOLIC 1)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            ${PYTHON_TEST_SRC}
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional)
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/test/functional/pytest
+            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/pytest)
 endif()
 
 # ------------------------------------

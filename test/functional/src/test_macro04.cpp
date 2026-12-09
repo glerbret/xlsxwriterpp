@@ -11,7 +11,7 @@ int main()
   xwpp::workbook_t workbook;
   xwpp::worksheet_t& worksheet = workbook.add_worksheet("Foo");
 
-  workbook.add_signed_vba_project("images/vbaProject05.bin", "images/vbaProject05Signature.bin");
+  workbook.add_signed_vba_project("macros.d/vbaProject05.bin", "macros.d/vbaProject05Signature.bin");
 
   worksheet.set_column("A:A", 30);
   worksheet.write(2, 0, "Press the button to say hello.");
