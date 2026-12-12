@@ -31,18 +31,18 @@ The functional tests can then be run:
   =========================== test session starts ===========================
   collected 773 items
 
-  test/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula01 PASSED [  0%]
-  test/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula02 PASSED [  0%]
-  test/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula03 PASSED [  0%]
-  test/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula04 PASSED [  1%]
-  test/functional/test_autofilter.py::TestCompareXLSXFiles::test_autofilter00 PASSED       [  1%]
-  test/functional/test_autofilter.py::TestCompareXLSXFiles::test_autofilter01 PASSED       [  1%]
+  tests/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula01 PASSED [  0%]
+  tests/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula02 PASSED [  0%]
+  tests/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula03 PASSED [  0%]
+  tests/functional/test_array_formula.py::TestCompareXLSXFiles::test_array_formula04 PASSED [  1%]
+  tests/functional/test_autofilter.py::TestCompareXLSXFiles::test_autofilter00 PASSED       [  1%]
+  tests/functional/test_autofilter.py::TestCompareXLSXFiles::test_autofilter01 PASSED       [  1%]
   ...
-  test/functional/test_write_data.py::TestCompareXLSXFiles::test_data05 PASSED             [ 99%]
-  test/functional/test_write_data.py::TestCompareXLSXFiles::test_data06 PASSED             [ 99%]
-  test/functional/test_write_data.py::TestCompareXLSXFiles::test_data07 PASSED             [ 99%]
-  test/functional/test_write_data.py::TestCompareXLSXFiles::test_data08 PASSED             [ 99%]
-  test/functional/test_write_data.py::TestCompareXLSXFiles::test_data09 PASSED             [100%]
+  tests/functional/test_write_data.py::TestCompareXLSXFiles::test_data05 PASSED             [ 99%]
+  tests/functional/test_write_data.py::TestCompareXLSXFiles::test_data06 PASSED             [ 99%]
+  tests/functional/test_write_data.py::TestCompareXLSXFiles::test_data07 PASSED             [ 99%]
+  tests/functional/test_write_data.py::TestCompareXLSXFiles::test_data08 PASSED             [ 99%]
+  tests/functional/test_write_data.py::TestCompareXLSXFiles::test_data09 PASSED             [100%]
   =========================== 773 passed in 6.53s ===============================
 @endcode
 
@@ -63,7 +63,7 @@ The unit tests can then be run as follows:
   cmake .. -DBUILD_TESTS=ON
   cmake --build .
 
-  for f in test/unit/*; do ./$f; done
+  for f in tests/unit/*; do ./$f; done
 @endcode
 
 @section tests_ci GitHub Actions Continuous Integration

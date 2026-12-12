@@ -308,21 +308,21 @@ if(BUILD_TESTS)
   ENDMACRO()
 
   # Unit test
-  SUBDIRLIST(SUBDIRS "test/unit")
+  SUBDIRLIST(SUBDIRS "tests/unit")
   FOREACH(subdir ${SUBDIRS})
     set(test_exec_name "test_${subdir}")
-    file(GLOB XWPP_SOURCES test/unit/${subdir}/*.cpp)
+    file(GLOB XWPP_SOURCES tests/unit/${subdir}/*.cpp)
     add_executable(${test_exec_name} ${XWPP_SOURCES})
     target_link_libraries(${test_exec_name} ${PROJECT_NAME} ${Boost_LIBRARIES})
-    set_target_properties(${test_exec_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:test/unit>)
+    set_target_properties(${test_exec_name} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:tests/unit>)
   ENDFOREACH()
 
-  file(GLOB XWPP_FUNCTIONAL_SOURCES test/functional/src/*.cpp)
+  file(GLOB XWPP_FUNCTIONAL_SOURCES tests/functional/src/*.cpp)
   foreach(source ${XWPP_FUNCTIONAL_SOURCES})
     get_filename_component(basename ${source} NAME_WE)
     add_executable(${basename} ${source})
     target_link_libraries(${basename} ${PROJECT_NAME})
-    set_target_properties(${basename} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:test/functional>)
+    set_target_properties(${basename} PROPERTIES RUNTIME_OUTPUT_DIRECTORY $<1:tests/functional>)
   endforeach(source)
 
   # Custom target and commands to copy necessary files for testing
@@ -336,29 +336,29 @@ if(BUILD_TESTS)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_xlsx
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-            ${CMAKE_SOURCE_DIR}/test/functional/xlsx_files
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/xlsx_files)
+            ${CMAKE_SOURCE_DIR}/tests/functional/xlsx_files
+            ${CMAKE_CURRENT_BINARY_DIR}/tests/functional/xlsx_files)
 
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_images PROPERTIES SYMBOLIC 1)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_images
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-            ${CMAKE_SOURCE_DIR}/test/functional/images.d
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/images.d)
+            ${CMAKE_SOURCE_DIR}/tests/functional/images.d
+            ${CMAKE_CURRENT_BINARY_DIR}/tests/functional/images.d)
 
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_macros PROPERTIES SYMBOLIC 1)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_macros
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-            ${CMAKE_SOURCE_DIR}/test/functional/macros.d
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/macros.d)
+            ${CMAKE_SOURCE_DIR}/tests/functional/macros.d
+            ${CMAKE_CURRENT_BINARY_DIR}/tests/functional/macros.d)
 
   set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py PROPERTIES SYMBOLIC 1)
   add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/__test_copy_py
     COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-            ${CMAKE_SOURCE_DIR}/test/functional/pytest
-            ${CMAKE_CURRENT_BINARY_DIR}/test/functional/pytest)
+            ${CMAKE_SOURCE_DIR}/tests/functional/pytest
+            ${CMAKE_CURRENT_BINARY_DIR}/tests/functional/pytest)
 endif()
 
 # ------------------------------------
