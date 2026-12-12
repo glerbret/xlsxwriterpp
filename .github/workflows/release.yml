@@ -104,11 +104,15 @@ jobs:
 #        branch: ${{ github.ref }}
 
   Deploy:
+    needs: Release
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-26.04
-    needs: Release
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
