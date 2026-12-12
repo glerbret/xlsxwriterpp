@@ -1,13 +1,5 @@
 # Xlsxwriter++
 
-> [!IMPORTANT]
-> Xlsxwriter++ is still a work in progress.
->
-> For the moment, it's a partial, direct, quick and dirty C++ port.
-> No idiomatic C++, no rich C++ API, ...
->
-> Future commit will change architecture, implementation and API without backward compatibility.
-
 Xlsxwriter++ is a C++23 library for writing Excel XLSX files.
 
 It is a C++ port of [libxlsxwriter](https://libxlsxwriter.github.io/).
@@ -45,6 +37,9 @@ int main()
   workbook.save("demo.xlsx");
 }
 ```
+
+See the [documentation](https://glerbret.github.io/doc-xlsxwriterpp/) for getting started guide, tutorials,
+API documentation and examples.
 
 ## Requirement
 
