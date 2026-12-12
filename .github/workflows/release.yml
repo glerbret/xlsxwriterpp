@@ -34,6 +34,8 @@ jobs:
 
     - name: Install dependencies
       run: |
+        sudo apt update
+        sudo apt-get -y install doxygen
         pip install --upgrade pip
         pip install --break-system-packages bump-my-version
 
@@ -51,12 +53,23 @@ jobs:
         git commit -a -m "Release version $(bump-my-version show current_version)"
         git tag v$(bump-my-version show current_version)
 
-    - name: Push tag
-      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
+    - name: Generate documentation
+      run: |
+        cd docs
+        doxygen Doxyfile
+
+    - name: Upload documentation
+      uses: actions/upload-pages-artifact@v3 # or specific "vX.X.X" version tag for this action
       with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        branch: ${{ github.ref }}
-        tags: true
+        path: docs/html
+
+
+#    - name: Push tag
+#      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
+#      with:
+#        token: ${{ secrets.GITHUB_TOKEN }}
+#        branch: ${{ github.ref }}
+#        tags: true
 
     - name: Prepare release
       id: prepare_release
@@ -64,28 +77,39 @@ jobs:
         python ./.github/tools/read_changes.py > $RELEASE_FILE
         echo "tag_name=$(bump-my-version show current_version)" >> $GITHUB_OUTPUT
 
-    - name: Create release
-      uses:  softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  #v3.0.5
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: v${{ steps.prepare_release.outputs.tag_name }}
-        body_path: ${{ env.RELEASE_FILE }}
-        draft: false
-        prerelease: false
+#    - name: Create release
+#      uses:  softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  #v3.0.5
+#      env:
+#        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+#      with:
+#        tag_name: v${{ steps.prepare_release.outputs.tag_name }}
+#        body_path: ${{ env.RELEASE_FILE }}
+#        draft: false
+#        prerelease: false
 
-    - name: Create new version
-      run: |
-        # Clean repo
-        rm $RELEASE_FILE
-        bump-my-version bump ${{ inputs.version_digit }}
-        # Get non-beta related version
-        final_version=$(bump-my-version show --increment pre new_version)
-        sed -i "s/@page changes Changes/@page changes Changes\n\n## $final_version\n\n/g" $CHANGELOG_FILE
-        git commit -a -m "Start version $(bump-my-version show --increment pre new_version)"
+#    - name: Create new version
+#      run: |
+#        # Clean repo
+#        rm $RELEASE_FILE
+#        bump-my-version bump ${{ inputs.version_digit }}
+#        # Get non-beta related version
+#        final_version=$(bump-my-version show --increment pre new_version)
+#        sed -i "s/@page changes Changes/@page changes Changes\n\n## $final_version\n\n/g" $CHANGELOG_FILE
+#        git commit -a -m "Start version $(bump-my-version show --increment pre new_version)"
+#
+#    - name: Push new version
+#      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
+#      with:
+#        token: ${{ secrets.GITHUB_TOKEN }}
+#        branch: ${{ github.ref }}
 
-    - name: Push new version
-      uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        branch: ${{ github.ref }}
+  Deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
