@@ -38,7 +38,7 @@ int main()
 }
 ```
 
-See the [documentation](https://glerbret.github.io/doc-xlsxwriterpp/) for getting started guide, tutorials,
+See the [documentation](https://glerbret.github.io/xlsxwriterpp/) for getting started guide, tutorials,
 API documentation and examples.
 
 ## Requirement

@@ -34,6 +34,8 @@ jobs:
 
     - name: Install dependencies
       run: |
+        sudo apt update
+        sudo apt-get -y install doxygen
         pip install --upgrade pip
         pip install --break-system-packages bump-my-version
 
@@ -50,6 +52,16 @@ jobs:
         sed -i "s/## $current_version/## $current_version $current_date/g" $CHANGELOG_FILE
         git commit -a -m "Release version $(bump-my-version show current_version)"
         git tag v$(bump-my-version show current_version)
+
+    - name: Generate documentation
+      run: |
+        cd docs
+        doxygen Doxyfile
+
+    - name: Upload documentation
+      uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 #v5.0.0
+      with:
+        path: docs/html
 
     - name: Push tag
       uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c #v1.3.0
@@ -89,3 +101,18 @@ jobs:
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
         branch: ${{ github.ref }}
+
+  Deploy:
+    needs: Release
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-26.04
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  #v5.0.1
