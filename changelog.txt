@@ -1,6 +1,10 @@
 /**
 @page changes Changes
 
+## 1.0.0
+
+
+
 ## 0.3.0 December 12 2026
 
 - Replace `get_axis()` function by `x_axis()`/`y_axis()` function.
