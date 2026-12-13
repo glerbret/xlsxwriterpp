@@ -1,7 +1,7 @@
 /**
 @page changes Changes
 
-## 1.0.0
+## 1.0.0 December 13 2026
 
 - First stable version.
 

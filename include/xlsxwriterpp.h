@@ -21,7 +21,7 @@
 #include "xwpp/worksheet.h"
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
-#define XWPP_VERSION "1.0.0-beta"
+#define XWPP_VERSION "1.0.0"
 #define XWPP_SOVERSION "1"
 // NOLINTEND(cppcoreguidelines-macro-usage)
 
